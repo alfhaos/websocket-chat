@@ -1,0 +1,21 @@
+package com.member.chat.member_chat.common.util;
+
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+@Data
+public class CommonResponse<T> {
+    private boolean success;
+    private String message;
+    private T data;
+    private LocalDateTime timestamp;
+
+    public CommonResponse(boolean success, String message, T data) {
+        this.success = success;
+        this.message = message;
+        this.data = data;
+        this.timestamp = LocalDateTime.now();
+    }
+
+}

@@ -26,4 +26,9 @@ public class Member extends CommonCreateEntity {
     @Comment("프로필")
     private String profile;
 
+
+    // 클라이언트 테스트용
+    public Member(String name) {
+        this.name = name;
+    }
 }

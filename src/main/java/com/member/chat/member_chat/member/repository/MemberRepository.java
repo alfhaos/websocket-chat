@@ -1,6 +1,7 @@
 package com.member.chat.member_chat.member.repository;
 
 import com.member.chat.member_chat.member.model.dto.MemberDto;
+import com.member.chat.member_chat.member.model.entity.Member;
 import com.member.chat.member_chat.member.model.request.MemberSigninRecord;
 import com.member.chat.member_chat.member.repository.jpa.MemberJpaRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,5 +16,9 @@ public class MemberRepository {
     public MemberDto selectMemberInfo(MemberSigninRecord request) {
 
         return MemberDto.fromEntity(memberJpaRepository.findByNameOrThrow(request.name()));
+    }
+
+    public void insertMember(Member sender) {
+        memberJpaRepository.save(sender);
     }
 }

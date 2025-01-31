@@ -20,6 +20,9 @@ public class CommonCreateEntity {
     protected LocalDateTime createdTime;
 
     @Comment("생성자")
-    protected Long createUser;
+    protected String createUser;
 
+    public void setCreateUser(String createUser) {
+        this.createUser = createUser;
+    }
 }

@@ -1,9 +1,5 @@
 package com.member.chat.member_chat;
 
-import com.member.chat.member_chat.chat.command.manager.CommandManager;
-import com.member.chat.member_chat.chat.command.manager.CommandManagerImpl;
-import com.member.chat.member_chat.chat.server.Server;
-import com.member.chat.member_chat.chat.session.SessionManager;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 

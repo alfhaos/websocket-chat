@@ -37,6 +37,7 @@ public class ChatLog extends CommonCreateEntity {
         ChatLog entity = ChatLog.builder()
                 .chatRoom(chatRoom)
                 .message(dto.getMessage())
+                .readCnt(1)
                 .build();
         entity.setCreateUser(dto.getSender());
         return entity;

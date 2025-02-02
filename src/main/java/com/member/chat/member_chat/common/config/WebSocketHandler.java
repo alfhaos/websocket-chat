@@ -79,15 +79,16 @@ public class WebSocketHandler extends TextWebSocketHandler {
 
         // 개인간 채팅 일 경우
         if(chatMessage.getType().equals(CHAT_TYPE.PRIVATE.name())) {
-
+            Long chatRoomId = 0L;
             List<Long> result = chatService.checkPrivateChatRoom(chatMessage.getSender(), chatMessage.getTarget());
-
-            Long chatRoomId = result.get(0);
 
             // 채팅방이 없을 경우 생성
             if (result.size() < 2) {
                 chatRoomId = chatService.createChatRoom(chatMessage);
+            } else {
+                chatRoomId = result.get(0);
             }
+
             chatMessage.setChatRoomId(chatRoomId);
 
             // redis에 메세지 전송

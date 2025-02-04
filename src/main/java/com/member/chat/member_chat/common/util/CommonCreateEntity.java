@@ -2,6 +2,7 @@ package com.member.chat.member_chat.common.util;
 
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.PrePersist;
 import lombok.Getter;
 import org.hibernate.annotations.Comment;
 import org.springframework.data.annotation.CreatedDate;
@@ -22,7 +23,17 @@ public class CommonCreateEntity {
     @Comment("생성자")
     protected String createUser;
 
+    @PrePersist
+    public void prePersist() {
+        this.createdTime = LocalDateTime.now();
+    }
+
+
     public void setCreateUser(String createUser) {
         this.createUser = createUser;
+    }
+
+    public void setCreatedTime(LocalDateTime createdTime) {
+        this.createdTime = createdTime;
     }
 }

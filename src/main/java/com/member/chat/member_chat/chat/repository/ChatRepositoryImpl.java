@@ -2,6 +2,7 @@ package com.member.chat.member_chat.chat.repository;
 
 import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
+import com.member.chat.member_chat.chat.model.dto.ChatRoomDto;
 import com.member.chat.member_chat.chat.model.entity.ChatLog;
 import com.member.chat.member_chat.chat.model.entity.ChatMember;
 import com.member.chat.member_chat.chat.model.entity.ChatRoom;
@@ -77,5 +78,10 @@ public class ChatRepositoryImpl implements ChatRepository{
 
         ChatLog chatLog = ChatLog.buildEntity(chatRoom, messageDto);
         chatLogJpaRepository.save(chatLog);
+    }
+
+    @Override
+    public List<ChatRoomDto> selectChatRoomList(String userId) {
+        return chatRoomJpaRepository.selectChatRoomListByUserName(userId);
     }
 }

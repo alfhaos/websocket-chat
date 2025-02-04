@@ -22,10 +22,11 @@ Redis:
       - 채팅전달 및 redis 에 넣음
       - redis sub을 통해 받은 데이터를 db에 저장
         - 개인간 채팅 메세지 포맷 
+        ws://localhost:8080/chat?userName=sender
         {
-           "type": "private",
-           "sender": "user123",
-           "target": "user456",
+           "type": "PRIVATE",
+           "sender": "sender",
+           "target": "target",
            "message": "안녕! 잘 지내?"
          }
 

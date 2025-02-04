@@ -1,6 +1,8 @@
 package com.member.chat.member_chat.chat.service;
 
 import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
+import com.member.chat.member_chat.chat.model.dto.ChatRoomDto;
+import com.member.chat.member_chat.chat.model.entity.ChatRoom;
 
 import java.util.List;
 
@@ -17,4 +19,7 @@ public interface ChatService {
 
     // 채팅내역 저장
     void insertChatLog(ChatMessageDto messageDto);
+
+    // 채팅방 목록 조회
+    List<ChatRoomDto> selectChatRoomList(String userId);
 }

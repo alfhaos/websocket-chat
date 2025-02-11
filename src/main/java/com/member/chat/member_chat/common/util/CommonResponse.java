@@ -17,5 +17,11 @@ public class CommonResponse<T> {
         this.data = data;
         this.timestamp = LocalDateTime.now();
     }
+    public CommonResponse(T data) {
+        this.success = true;
+        this.message = "Success";
+        this.data = data;
+        this.timestamp = LocalDateTime.now();
+    }
 
 }

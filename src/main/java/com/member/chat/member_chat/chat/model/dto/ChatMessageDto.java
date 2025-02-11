@@ -1,6 +1,6 @@
 package com.member.chat.member_chat.chat.model.dto;
 
-import lombok.Data;
+import lombok.*;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -16,5 +16,7 @@ public class ChatMessageDto implements Serializable {
     private String target;
     private String message;
     private Long chatRoomId;
+
+    private String commandType;
 
 }

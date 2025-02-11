@@ -14,7 +14,6 @@ import org.hibernate.annotations.Comment;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Setter
 public class ChatLog extends CommonCreateEntity {
 
     @Id
@@ -41,5 +40,21 @@ public class ChatLog extends CommonCreateEntity {
                 .build();
         entity.setCreateUser(dto.getSender());
         return entity;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public ChatRoom getChatRoom() {
+        return chatRoom;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public int getReadCnt() {
+        return readCnt;
     }
 }

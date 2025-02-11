@@ -1,7 +1,11 @@
 package com.member.chat.member_chat.common.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.member.chat.member_chat.chat.command.CommandFactory;
+import com.member.chat.member_chat.chat.command.ReceiveChatCommand;
+import com.member.chat.member_chat.chat.command.WebSocketCommand;
 import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
+import com.member.chat.member_chat.chat.model.constants.COMMAND_CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
 import com.member.chat.member_chat.chat.redis.service.RedisPublisher;
 import com.member.chat.member_chat.chat.service.ChatService;
@@ -26,13 +30,13 @@ import static com.member.chat.member_chat.util.MyLogger.log;
 @RequiredArgsConstructor
 public class WebSocketHandler extends TextWebSocketHandler {
 
-    private static final Map<String, WebSocketSession> clients = new HashMap<>();
+    private final WebSocketSessionManager clients;
     private static final String DELIMITER = "=";
     private final MemberJpaRepository memberJpaRepository;
     private final ObjectMapper objectMapper;
     private final ChatService chatService;
     private final RedisPublisher redisPublisher;
-
+    private final CommandFactory commandFactory;
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws Exception {
         /*
@@ -53,7 +57,7 @@ public class WebSocketHandler extends TextWebSocketHandler {
         session.getAttributes().put(member.getName(), member);
 
         // 연결 후 clients에 담는다
-        clients.put(member.getName(), session);
+        clients.getSessions().put(member.getName(), session);
 
     }
 
@@ -61,7 +65,7 @@ public class WebSocketHandler extends TextWebSocketHandler {
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) throws Exception {
         redisPublisher.SubcribeCancel();
         // 연결 종료시 clients에 담는다
-        clients.remove(session.getId());
+        clients.getSessions().remove(session.getId());
     }
 
     @Override
@@ -77,32 +81,8 @@ public class WebSocketHandler extends TextWebSocketHandler {
         System.out.println("받는 사람: " + chatMessage.getTarget());
         System.out.println("내용: " + chatMessage.getMessage());
 
-        // 개인간 채팅 일 경우
-        if(chatMessage.getType().equals(CHAT_TYPE.PRIVATE.name())) {
-            Long chatRoomId = 0L;
-            List<Long> result = chatService.checkPrivateChatRoom(chatMessage.getSender(), chatMessage.getTarget());
+        WebSocketCommand command = commandFactory.getCommand(COMMAND_CHAT_TYPE.RECEIVE.getValue());
+        command.execute(session, chatMessage);
 
-            // 채팅방이 없을 경우 생성
-            if (result.size() < 2) {
-                chatRoomId = chatService.createChatRoom(chatMessage);
-            } else {
-                chatRoomId = result.get(0);
-            }
-
-            chatMessage.setChatRoomId(chatRoomId);
-
-            // redis에 메세지 전송
-            redisPublisher.publish(new ChannelTopic(String.valueOf(chatMessage.getChatRoomId())), chatMessage);
-
-            clients.entrySet().forEach( arg ->{
-                if(arg.getKey().equals(chatMessage.getTarget())) {
-                    try {
-                        arg.getValue().sendMessage(new TextMessage(chatMessage.getMessage()));
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                }
-            });
-        }
     }
 }

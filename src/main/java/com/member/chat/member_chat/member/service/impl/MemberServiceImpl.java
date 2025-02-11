@@ -17,4 +17,9 @@ public class MemberServiceImpl implements MemberService {
     public MemberDto selectMemberInfo(MemberSigninRecord request) {
         return memberRepository.selectMemberInfo(request);
     }
+
+    @Override
+    public MemberDto selectMemberByName(String name) {
+        return memberRepository.selectMemberByName(name);
+    }
 }

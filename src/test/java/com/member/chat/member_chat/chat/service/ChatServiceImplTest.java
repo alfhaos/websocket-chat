@@ -1,17 +1,21 @@
 package com.member.chat.member_chat.chat.service;
 
 import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
+import com.member.chat.member_chat.chat.model.dto.ChatLogDto;
+import com.member.chat.member_chat.chat.model.dto.ChatRoomDto;
 import com.member.chat.member_chat.chat.model.entity.ChatMember;
 import com.member.chat.member_chat.chat.model.entity.ChatRoom;
 import com.member.chat.member_chat.chat.model.entity.ChatRoomMemberId;
 import com.member.chat.member_chat.chat.repository.jpa.ChatMemberJpaRepository;
 import com.member.chat.member_chat.chat.repository.jpa.ChatRoomJpaRepository;
+import com.member.chat.member_chat.member.model.dto.MemberDto;
 import com.member.chat.member_chat.member.model.entity.Member;
 import com.member.chat.member_chat.member.repository.jpa.MemberJpaRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.Rollback;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -19,6 +23,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
+@ActiveProfiles("test")
 public class ChatServiceImplTest {
 
     @Autowired
@@ -72,6 +77,19 @@ public class ChatServiceImplTest {
         assertTrue(foundChatMember1.isPresent(), "Sender가 DB에 저장되지 않았습니다.");
         assertTrue(foundChatMember2.isPresent(), "Target이 DB에 저장되지 않았습니다.");
     }
+    @Test
+    @Rollback(value = false)
+    @Transactional
+    public void selectChatRoomList() {
+        String userId = "1";
+        MemberDto memberDto = new MemberDto();
+        memberDto.setId(Long.valueOf(userId));
+        List<ChatRoomDto> result = chatService.selectChatRoomList(memberDto);
+
+        for (ChatRoomDto chatRoomDto : result) {
+            System.out.println(chatRoomDto);
+        }
+    }
 
     @Test
     @Rollback(value = false)
@@ -83,5 +101,23 @@ public class ChatServiceImplTest {
         List<Long> result = chatService.checkPrivateChatRoom(sender, target);
         assertEquals(2, result.size());
 
+    }
+
+    @Test
+    @Rollback(value = true)
+    @Transactional
+    public void selectChatLog() {
+        String roomId = "8";
+        List<ChatLogDto> result = chatService.selectChatLog(roomId);
+
+        for (ChatLogDto chatLogDto : result) {
+            System.out.println(chatLogDto.toString());
+        }
+        assertTrue(result.size() > 1);
+
+        MemberDto memberDto = new MemberDto();
+        memberDto.setName("sender");
+
+        chatService.updateReadCntChatLog(memberDto, roomId);
     }
 }

@@ -29,7 +29,7 @@ public class MemberController {
         MemberDto memberDto = null;
         try{
             memberDto = memberService.selectMemberInfo(param);
-            redisUtil.saveToRedis(redisUtil.getKey(request), String.valueOf(memberDto.getId()));
+            redisUtil.saveToRedis(redisUtil.getKey(request), String.valueOf(memberDto.getName()));
         } catch (Exception e) {
             e.printStackTrace();
             return failure();

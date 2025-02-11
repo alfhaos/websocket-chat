@@ -2,28 +2,29 @@ package com.member.chat.member_chat.chat.model.dto;
 
 import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import com.member.chat.member_chat.member.model.dto.MemberDto;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import lombok.*;
 
 import java.util.List;
 
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString
 public class ChatRoomDto {
     private Long roomId;
     private List<MemberDto> members;
 
     // 채팅방 구분
+    @Enumerated(EnumType.STRING)
     private CHAT_TYPE chatType;
 
     // 해당 채팅방 마지막 메세지
     private String lastMessage;
 
     // 읽지않은 메세지 갯수
-    private int readCnt;
+    private Long messageCnt;
 
     // 마지막 메세지 시간
     private String lastMessageDate;
@@ -44,8 +45,8 @@ public class ChatRoomDto {
         return lastMessage;
     }
 
-    public int getReadCnt() {
-        return readCnt;
+    public Long getMessageCnt() {
+        return messageCnt;
     }
 
     public String getLastMessageDate() {
@@ -68,19 +69,20 @@ public class ChatRoomDto {
         this.lastMessage = lastMessage;
     }
 
-    public void setReadCnt(int readCnt) {
-        this.readCnt = readCnt;
+    public void setMessageCnt(Long messageCnt) {
+        this.messageCnt = messageCnt;
     }
 
     public void setLastMessageDate(String lastMessageDate) {
         this.lastMessageDate = lastMessageDate;
     }
 
-    public ChatRoomDto(Long roomId, CHAT_TYPE chatType, String lastMessage, int readCnt, String lastMessageDate) {
+    // 채팅방 목록 조회 생성자
+    public ChatRoomDto(Long roomId, String chatType, String lastMessage, Long messageCnt, String lastMessageDate) {
         this.roomId = roomId;
-        this.chatType = chatType;
+        this.chatType = CHAT_TYPE.valueOf(chatType);
         this.lastMessage = lastMessage;
-        this.readCnt = readCnt;
+        this.messageCnt = messageCnt;
         this.lastMessageDate = lastMessageDate;
     }
 }

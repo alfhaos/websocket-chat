@@ -4,6 +4,7 @@ import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
 import com.member.chat.member_chat.chat.model.dto.ChatRoomDto;
 import com.member.chat.member_chat.chat.model.entity.ChatRoom;
+import com.member.chat.member_chat.member.model.dto.MemberDto;
 import com.member.chat.member_chat.member.model.entity.Member;
 import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -25,7 +26,7 @@ public interface ChatRoomJpaRepository extends JpaRepository<ChatRoom, Long> {
     @Query(value = """
         SELECT 
             CM.CHAT_ROOM_ID AS roomId,
-            CR."type"       AS chatType,
+            CR."type"::TEXT AS chatType,
             CL.MESSAGE      AS lastMessage,
             (SELECT COUNT(*) FROM CHAT_LOG WHERE CHAT_ROOM_ID = CM.CHAT_ROOM_ID AND READ_CNT != 0) AS readCnt,
             TO_CHAR(CL.CREATED_TIME, 'YYYY-MM-DD') AS lastMessageDate
@@ -39,10 +40,23 @@ public interface ChatRoomJpaRepository extends JpaRepository<ChatRoom, Long> {
             WHERE CHAT_ROOM_ID = CM.CHAT_ROOM_ID
         )
         """, nativeQuery = true)
-    List<ChatRoomDto> selectChatRoomListByUserName(@Param("memberId") String memberId);
+    List<ChatRoomDto> selectChatRoomListByUserName(@Param("memberId") Long memberId);
 
     default ChatRoom findByIdOrThrow(Long id) {
         return findById(id)
                 .orElseThrow(() -> new RuntimeException("ChatRoom not found with id: " + id));
     }
+
+    @Query(value = """
+        SELECT
+            MB.ID AS id
+            ,MB.NAME AS name
+            ,MB.profile AS profile
+        FROM
+            MEMBER MB JOIN CHAT_MEMBER CM ON MB.ID = CM.MEMBER_ID
+        WHERE
+            CM.CHAT_ROOM_ID = :roomId
+            AND CM.MEMBER_ID != :memberId
+    """, nativeQuery = true)
+    List<MemberDto> selectTargetMemberInfo(@Param("roomId")Long roomId, @Param("memberId") Long memberId);
 }

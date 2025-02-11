@@ -1,5 +1,6 @@
 package com.member.chat.member_chat.chat.service;
 
+import com.member.chat.member_chat.chat.model.dto.ChatLogDto;
 import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
 import com.member.chat.member_chat.chat.model.dto.ChatRoomDto;
 import com.member.chat.member_chat.chat.repository.ChatRepository;
@@ -35,10 +36,31 @@ public class ChatServiceImpl implements ChatService{
     }
 
     @Override
-    public List<ChatRoomDto> selectChatRoomList(String userId) {
+    public List<ChatRoomDto> selectChatRoomList(MemberDto memberDto) {
 
-        List<ChatRoomDto> rooms = chatRepository.selectChatRoomList(userId);
+        List<ChatRoomDto> rooms = chatRepository.selectChatRoomList(memberDto.getId());
 
-        return null;
+        // 채팅방에 참여중인 상대방 info를 조회
+        for (ChatRoomDto room : rooms) {
+            List<MemberDto> members = chatRepository.selectTargetMemberInfo(room.getRoomId(), String.valueOf(memberDto.getId()));
+            room.setMembers(members);
+        }
+
+        return rooms;
+    }
+
+    @Override
+    public List<ChatLogDto> selectChatLog(String roomId) {
+        return chatRepository.selectChatLog(roomId);
+    }
+
+    @Override
+    public void updateReadCntChatLog(MemberDto memberDto, String roomId) {
+         chatRepository.updateReadCntChatLog(memberDto, roomId);
+    }
+
+    @Override
+    public MemberDto selectTargetInfo(String roomId, Long id) {
+        return chatRepository.selectTargetInfo(roomId, id);
     }
 }

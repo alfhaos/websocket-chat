@@ -1,7 +1,9 @@
 package com.member.chat.member_chat.chat.repository;
 
+import com.member.chat.member_chat.chat.model.dto.ChatLogDto;
 import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
 import com.member.chat.member_chat.chat.model.dto.ChatRoomDto;
+import com.member.chat.member_chat.member.model.dto.MemberDto;
 
 import java.util.List;
 
@@ -13,5 +15,12 @@ public interface ChatRepository {
     List<Long> selectMemberChatRoomsId(Long id);
 
     void insertChatLog(ChatMessageDto messageDto);
-    List<ChatRoomDto> selectChatRoomList(String userName);
+    List<ChatRoomDto> selectChatRoomList(Long memberId);
+    List<MemberDto> selectTargetMemberInfo(Long roomId, String userId);
+
+    List<ChatLogDto> selectChatLog(String roomId);
+
+    void updateReadCntChatLog(MemberDto memberDto, String roomId);
+
+    MemberDto selectTargetInfo(String roomId, Long id);
 }

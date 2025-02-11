@@ -7,6 +7,8 @@ import com.member.chat.member_chat.member.repository.jpa.MemberJpaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 @RequiredArgsConstructor
 public class MemberRepository {
@@ -20,5 +22,11 @@ public class MemberRepository {
 
     public void insertMember(Member sender) {
         memberJpaRepository.save(sender);
+    }
+
+    public MemberDto selectMemberByName(String name) {
+        Member member = memberJpaRepository.findByNameOrThrow(name);
+
+        return MemberDto.fromEntity(member);
     }
 }

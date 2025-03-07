@@ -27,3 +27,11 @@ export async function apiGetContactDetails<T>({ id }: { id: string }) {
         method: 'get',
     })
 }
+
+// ======================================================================================
+export async function apiGetChatList<T>() {
+    return ApiService.fetchDataWithAxios<T>({
+        url: `/chat/chatRoomList`,
+        method: 'get',
+    })
+}

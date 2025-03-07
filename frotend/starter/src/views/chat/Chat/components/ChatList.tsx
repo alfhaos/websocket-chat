@@ -12,10 +12,14 @@ import { TbVolumeOff, TbSearch, TbX } from 'react-icons/tb'
 import dayjs from 'dayjs'
 import type { ChatType } from '../types'
 import type { ChangeEvent } from 'react'
+import {useSessionUser} from "@/store/authStore";
+import cookiesStorage from "@/utils/cookiesStorage";
+import useSWR from "swr";
+import {apiGetChatList} from "@/services/ChatService";
+import {ChatRoomListResponse} from "../types";
 
 const ChatList = () => {
     const chats = useChatStore((state) => state.chats)
-    const chatsFetched = useChatStore((state) => state.chatsFetched)
     const selectedChat = useChatStore((state) => state.selectedChat)
     const setSelectedChat = useChatStore((state) => state.setSelectedChat)
     const setMobileSidebar = useChatStore((state) => state.setMobileSidebar)
@@ -29,23 +33,6 @@ const ChatList = () => {
 
     const [showSearchBar, setShowSearchBar] = useState(false)
     const [queryText, setQueryText] = useState('')
-
-    const { fetchChats } = useChat()
-
-    useEffect(() => {
-        if (!chatsFetched) {
-            fetchChats()
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
-
-    useEffect(() => {
-        if (showSearchBar) {
-            inputRef.current?.focus()
-        } else {
-            inputRef.current?.blur()
-        }
-    }, [showSearchBar])
 
     const handleChatClick = ({
         id,
@@ -95,6 +82,17 @@ const ChatList = () => {
         setShowSearchBar(!showSearchBar)
     }
 
+    const { data: chatRoomList, isLoading  } = useSWR(
+        ['/api/chat/chatRoomList'],
+        () => apiGetChatList<ChatRoomListResponse>()
+    )
+
+    useEffect(() => {
+        if (!isLoading) {
+            console.log(chatRoomList.data[0])
+        }
+    }, [chatRoomList, isLoading])
+
     return (
         <div className="flex flex-col justify-between h-full">
             <div className="mb-4">
@@ -121,38 +119,29 @@ const ChatList = () => {
             </div>
             <ScrollBar className="h-[calc(100%-150px)] overflow-y-auto">
                 <div className="flex flex-col gap-2 h-full">
-                    {chats
-                        .filter((item) => {
-                            if (queryText) {
-                                return item.name
-                                    .toLowerCase()
-                                    .includes(queryText)
-                            }
-
-                            return selectedChatType === item.chatType
-                        })
+                    {chatRoomList.data
                         .map((item) => (
                             <div
-                                key={item.id}
+                                key={item.roomId}
                                 className={classNames(
                                     'py-3 px-2 flex items-center gap-2 justify-between rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 relative cursor-pointer select-none',
-                                    selectedChat.id === item.id &&
+                                    selectedChat.id === item.roomId &&
                                         'bg-gray-100 dark:bg-gray-700',
                                 )}
                                 role="button"
-                                onClick={() =>
-                                    handleChatClick({
-                                        id: item.id,
-                                        user: {
-                                            id: item.userId || item.groupId,
-                                            avatarImageUrl: item.avatar,
-                                            name: item.name,
-                                        },
-                                        muted: item.muted,
-                                        chatType: item.chatType,
-                                        unread: item.unread,
-                                    })
-                                }
+                                // onClick={() =>
+                                //     handleChatClick({
+                                //         id: item.roomId,
+                                //         user: {
+                                //             id: item.userId || item.groupId,
+                                //             avatarImageUrl: item.avatar,
+                                //             name: item.name,
+                                //         },
+                                //         muted: item.muted,
+                                //         chatType: item.chatType,
+                                //         unread: item.unread,
+                                //     })
+                                // }
                             >
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
                                     <div>
@@ -168,17 +157,17 @@ const ChatList = () => {
                                             </div>
                                         </div>
                                         <div className="truncate">
-                                            {item.lastConversation}
+                                            {item.lastMessage}
                                         </div>
                                     </div>
                                 </div>
                                 <div className="flex gap-1 items-center">
                                     <small className="font-semibold">
                                         {dayjs
-                                            .unix(item.time)
+                                            .unix(item.lastMessageDate)
                                             .format('hh:mm A')}
                                     </small>
-                                    {item.unread > 0 && (
+                                    {item.messageCnt > 0 && (
                                         <Badge className="bg-primary" />
                                     )}
                                 </div>

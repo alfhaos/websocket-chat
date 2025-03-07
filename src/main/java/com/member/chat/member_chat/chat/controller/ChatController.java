@@ -75,7 +75,9 @@ public class ChatController {
 
     // 채팅내역 목록 조회
     @GetMapping("/chatRoomList")
-    public CommonResponse<List<ChatRoomDto>> selectChatRoomList(HttpServletRequest request) {
+    public CommonResponse<List<ChatRoomDto>> selectChatRoomList(
+            HttpServletRequest request
+    ) {
         MemberDto member = memberService.selectMemberByName(redisUtil.getFromRedis(redisUtil.getKey(request)));
 
         List<ChatRoomDto> list = chatService.selectChatRoomList(member);

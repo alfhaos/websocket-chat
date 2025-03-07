@@ -43,8 +43,8 @@ const SignInForm = (props: SignInFormProps) => {
         control,
     } = useForm<SignInFormSchema>({
         defaultValues: {
-            name: 'test',
-            password: '1234',
+            name: 'sender',
+            password: 'test123$',
         },
         resolver: zodResolver(validationSchema),
     })

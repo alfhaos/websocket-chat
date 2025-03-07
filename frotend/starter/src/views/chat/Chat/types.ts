@@ -110,3 +110,23 @@ export type GetContactDetailResponse = {
         }[]
     }
 }
+
+// =========================================================================
+export type ChatRoom = {
+    roomId: number;
+    members: {
+        id: number;
+        name: string;
+    }[];
+    chatType: string;
+    lastMessage: string;
+    messageCnt: number;
+    lastMessageDate: string;
+};
+
+export type ChatRoomListResponse = {
+    success: boolean;
+    message: string;
+    data: ChatRoom[];
+    timestamp: string;
+};

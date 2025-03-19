@@ -18,7 +18,7 @@ export type Message = {
     sender: {
         id: string
         name: string
-        avatarImageUrl: string
+        profile: string
     }
     attachments?: Array<{
         type: 'image' | 'video' | 'audio' | 'misc'
@@ -37,14 +37,14 @@ export type SelectedChat = {
     user?: {
         id: string
         name: string
-        avatarImageUrl: string
+        profile: string
     }
     muted?: boolean
     chatType?: ChatType
     members?: {
         id: string
         name: string
-        avatarImageUrl: string
+        profile: string
     }
 }
 
@@ -117,6 +117,7 @@ export type ChatRoom = {
     members: {
         id: number;
         name: string;
+        profile: string;
     }[];
     chatType: string;
     lastMessage: string;

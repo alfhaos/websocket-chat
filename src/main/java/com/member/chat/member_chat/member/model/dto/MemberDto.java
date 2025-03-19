@@ -1,14 +1,13 @@
 package com.member.chat.member_chat.member.model.dto;
 
 import com.member.chat.member_chat.member.model.entity.Member;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
+import lombok.*;
 
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Getter
+@Setter
 @ToString
 public class MemberDto {
 
@@ -29,16 +28,5 @@ public class MemberDto {
         this.name = name;
         this.profile = profile;
     }
-    public Long getId() {
-        return id;
-    }
-    public String getName() {
-        return name;
-    }
-    public void setId(Long id) {
-        this.id = id;
-    }
-    public void setName(String name) {
-        this.name = name;
-    }
+
 }

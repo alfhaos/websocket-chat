@@ -1,22 +1,18 @@
-import { useRef, useState, useEffect } from 'react'
+import type {ChangeEvent} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import Avatar from '@/components/ui/Avatar'
 import Badge from '@/components/ui/Badge'
 import ScrollBar from '@/components/ui/ScrollBar'
 import ChatSegment from './ChatSegment'
 import NewChat from './NewChat'
-import { useChatStore } from '../store/chatStore'
-import useChat from '../hooks/useChat'
+import {useChatStore} from '../store/chatStore'
 import classNames from '@/utils/classNames'
 import useDebounce from '@/utils/hooks/useDebounce'
-import { TbVolumeOff, TbSearch, TbX } from 'react-icons/tb'
-import dayjs from 'dayjs'
-import type { ChatType } from '../types'
-import type { ChangeEvent } from 'react'
-import {useSessionUser} from "@/store/authStore";
-import cookiesStorage from "@/utils/cookiesStorage";
+import {TbSearch, TbVolumeOff, TbX} from 'react-icons/tb'
+import type {ChatType} from '../types'
+import {ChatRoomListResponse} from "../types";
 import useSWR from "swr";
 import {apiGetChatList} from "@/services/ChatService";
-import {ChatRoomListResponse} from "../types";
 
 const ChatList = () => {
     const chats = useChatStore((state) => state.chats)
@@ -42,7 +38,7 @@ const ChatList = () => {
         unread,
     }: {
         id: string
-        user: { id: string; avatarImageUrl: string; name: string }
+        user: { id: string; profile: string; name: string }
         muted: boolean
         chatType: ChatType
         unread: number
@@ -87,12 +83,6 @@ const ChatList = () => {
         () => apiGetChatList<ChatRoomListResponse>()
     )
 
-    useEffect(() => {
-        if (!isLoading) {
-            console.log(chatRoomList.data[0])
-        }
-    }, [chatRoomList, isLoading])
-
     return (
         <div className="flex flex-col justify-between h-full">
             <div className="mb-4">
@@ -119,7 +109,7 @@ const ChatList = () => {
             </div>
             <ScrollBar className="h-[calc(100%-150px)] overflow-y-auto">
                 <div className="flex flex-col gap-2 h-full">
-                    {chatRoomList.data
+                    {chatRoomList && chatRoomList.data
                         .map((item) => (
                             <div
                                 key={item.roomId}
@@ -134,7 +124,7 @@ const ChatList = () => {
                                 //         id: item.roomId,
                                 //         user: {
                                 //             id: item.userId || item.groupId,
-                                //             avatarImageUrl: item.avatar,
+                                //             profile: item.profile,
                                 //             name: item.name,
                                 //         },
                                 //         muted: item.muted,
@@ -145,12 +135,12 @@ const ChatList = () => {
                             >
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
                                     <div>
-                                        <Avatar src={item.avatar} />
+                                        <Avatar src={item.members[0].profile} />
                                     </div>
                                     <div className="min-w-0 flex-1">
                                         <div className="flex justify-between">
                                             <div className="font-bold heading-text truncate flex gap-2 items-center">
-                                                <span>{item.name}</span>
+                                                <span>{item.members[0].name}</span>
                                                 {item.muted && (
                                                     <TbVolumeOff className="opacity-60" />
                                                 )}
@@ -163,9 +153,7 @@ const ChatList = () => {
                                 </div>
                                 <div className="flex gap-1 items-center">
                                     <small className="font-semibold">
-                                        {dayjs
-                                            .unix(item.lastMessageDate)
-                                            .format('hh:mm A')}
+                                        {item.lastMessageDate}
                                     </small>
                                     {item.messageCnt > 0 && (
                                         <Badge className="bg-primary" />

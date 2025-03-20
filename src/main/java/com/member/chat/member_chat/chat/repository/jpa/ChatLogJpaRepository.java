@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ChatLogJpaRepository extends JpaRepository<ChatLog, Long> {
     List<ChatLog> findByChatRoomIdOrderByCreatedTime(Long roomId);
@@ -22,4 +23,26 @@ public interface ChatLogJpaRepository extends JpaRepository<ChatLog, Long> {
     @Transactional
     @Modifying
     int updateReadCntChatLog(@Param("userName") String userName, @Param("roomId") long roomId);
+
+    @Query(value = """
+        SELECT
+            CL.ID AS id
+            ,M.ID AS memberId
+            ,M.NAME AS name
+            ,M.PROFILE AS profile
+            ,CL.MESSAGE AS message
+            ,TO_CHAR(CL.CREATED_TIME, 'YYYY-MM-DD HH24:MI:SS') AS createTime
+            ,CASE
+                WHEN M.NAME = :name 
+                THEN TRUE
+                ELSE FALSE
+            END AS isMyMessage
+            ,CL.READ_CNT AS readCnt
+        FROM
+            CHAT_LOG CL JOIN MEMBER M
+            ON CL.CREATE_USER = M.NAME
+        WHERE
+            CL.CHAT_ROOM_ID = :id
+    """, nativeQuery = true)
+    List<Map<String, Object>> selectChatLog(@Param("id")long id, @Param("name") String name);
 }

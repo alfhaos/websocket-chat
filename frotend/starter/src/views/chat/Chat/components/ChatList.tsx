@@ -33,24 +33,15 @@ const ChatList = () => {
     const handleChatClick = ({
         id,
         user,
-        muted,
         chatType,
-        unread,
     }: {
         id: string
         user: { id: string; profile: string; name: string }
-        muted: boolean
         chatType: ChatType
-        unread: number
     }) => {
-        if (unread > 0) {
-            setChatRead(id)
-        }
-
         setSelectedChat({
             id,
             user,
-            muted,
             chatType,
         })
         setMobileSidebar(false)
@@ -119,19 +110,17 @@ const ChatList = () => {
                                         'bg-gray-100 dark:bg-gray-700',
                                 )}
                                 role="button"
-                                // onClick={() =>
-                                //     handleChatClick({
-                                //         id: item.roomId,
-                                //         user: {
-                                //             id: item.userId || item.groupId,
-                                //             profile: item.profile,
-                                //             name: item.name,
-                                //         },
-                                //         muted: item.muted,
-                                //         chatType: item.chatType,
-                                //         unread: item.unread,
-                                //     })
-                                // }
+                                onClick={() =>
+                                    handleChatClick({
+                                        id: item.roomId,
+                                        user: {
+                                            id: item.members[0].id,
+                                            profile: item.members[0].profile,
+                                            name: item.members[0].name,
+                                        },
+                                        chatType: item.chatType,
+                                    })
+                                }
                             >
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
                                     <div>

@@ -1,18 +1,18 @@
-import { useState, useEffect, useRef, useMemo } from 'react'
+import {useEffect, useMemo, useRef, useState} from 'react'
 import Avatar from '@/components/ui/Avatar'
 import Card from '@/components/ui/Card'
+import type {ScrollBarRef} from '@/components/view/ChatBox'
 import ChatBox from '@/components/view/ChatBox'
-import ChatAction from './ChatAction'
 import StartConverstation from '@/assets/svg/StartConverstation'
-import { useChatStore } from '../store/chatStore'
-import { apiGetConversation } from '@/services/ChatService'
+import {useChatStore} from '../store/chatStore'
+import {apiGetChatLog} from '@/services/ChatService'
 import classNames from '@/utils/classNames'
 import useResponsive from '@/utils/hooks/useResponsive'
-import dayjs from 'dayjs'
 import uniqueId from 'lodash/uniqueId'
-import { TbChevronLeft } from 'react-icons/tb'
-import type { GetConversationResponse, Message, ChatType } from '../types'
-import type { ScrollBarRef } from '@/components/view/ChatBox'
+import {TbChevronLeft} from 'react-icons/tb'
+import type {ChatType, GetConversationResponse, Message} from '../types'
+import ChatSocket from "@/views/chat/Chat/ChatSocket";
+import {useSessionUser} from "@/store/authStore";
 
 const getFileType = (file: File) => {
     console.log('file.type', file.type)
@@ -50,7 +50,7 @@ const ChatBody = () => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [_, setIsFetchingConversation] = useState(false)
     const [conversation, setConversation] = useState<Message[]>([])
-
+    const user = useSessionUser((state) => state.user)
     const { smaller } = useResponsive()
 
     const scrollToBottom = () => {
@@ -76,35 +76,6 @@ const ChatBody = () => {
         })
     }
 
-    const handleInputChange = async ({
-        value,
-        attachments,
-    }: {
-        value: string
-        attachments?: File[]
-    }) => {
-        const newMessage: Message = {
-            id: uniqueId('chat-conversation-'),
-            sender: {
-                id: '1',
-                name: 'Angelina Gotelli',
-                avatarImageUrl: '/img/avatars/thumb-1.jpg',
-            },
-            content: value,
-            attachments: attachments?.map((attachment) => {
-                return {
-                    type: getFileType(attachment),
-                    source: attachment,
-                    mediaUrl: URL.createObjectURL(attachment),
-                }
-            }),
-            timestamp: dayjs().toDate(),
-            type: 'regular',
-            isMyMessage: true,
-        }
-        handlePushMessage(newMessage)
-    }
-
     const cardHeaderProps = {
         header: {
             content: (
@@ -123,7 +94,7 @@ const ChatBody = () => {
                         onClick={handleProfileClick}
                     >
                         <div>
-                            <Avatar src={selectedChat.user?.avatarImageUrl} />
+                            <Avatar src={selectedChat.user?.profile} />
                         </div>
                         <div className="min-w-0 flex-1">
                             <div className="flex justify-between">
@@ -140,46 +111,60 @@ const ChatBody = () => {
                     </button>
                 </div>
             ),
-            extra: <ChatAction muted={selectedChat.muted} />,
             className: 'bg-gray-100 dark:bg-gray-600 h-[100px]',
         },
     }
 
+    // useEffect(() => {
+    //     // const fetchConvesation = async () => {
+    //     //     setIsFetchingConversation(true)
+    //     //
+    //     //     const record = conversationRecord.find(
+    //     //         (item) => item.id === selectedChat.id,
+    //     //     )
+    //     //
+    //     //     if (record) {
+    //     //         setConversation(record.conversation)
+    //     //     } else {
+    //     //         const resp = await apiGetConversation<GetConversationResponse>({
+    //     //             id: selectedChat.id as string,
+    //     //         })
+    //     //         setConversation(resp.conversation)
+    //     //         pushConversationRecord(resp)
+    //     //     }
+    //     //
+    //     //     setIsFetchingConversation(false)
+    //     //     scrollToBottom()
+    //     // }
+    //
+    //     if (selectedChat.id) {
+    //         setConversation([])
+    //         fetchConvesation()
+    //     }
+    //     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // }, [selectedChat.id, conversation])
+    let webSocketRef = useRef<ChatSocket | null>(null);
     useEffect(() => {
-        const fetchConvesation = async () => {
-            setIsFetchingConversation(true)
-
-            const record = conversationRecord.find(
-                (item) => item.id === selectedChat.id,
-            )
-
-            if (record) {
-                setConversation(record.conversation)
-            } else {
-                const resp = await apiGetConversation<GetConversationResponse>({
-                    id: selectedChat.id as string,
-                })
-                setConversation(resp.conversation)
-                pushConversationRecord(resp)
-            }
-
-            setIsFetchingConversation(false)
-            scrollToBottom()
-        }
-
+        console.log(user);
         if (selectedChat.id) {
             setConversation([])
-            fetchConvesation()
+            fetchChat()
+            webSocketRef.current = new ChatSocket();
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedChat.id, conversation])
+    }, [selectedChat.id])
 
+
+    const fetchChat = async () => {
+        const resp = await apiGetChatLog<GetConversationResponse>({
+            id: selectedChat.id as number,
+        })
+        setConversation(resp.data)
+        pushConversationRecord(resp)
+    }
     const messageList = useMemo(() => {
         return conversation.map((item) => {
-            item.timestamp = dayjs
-                .unix(item.timestamp as number)
-                .toDate() as Date
-            if (item.isMyMessage) {
+            console.log(item.myMessage)
+            if (item.myMessage) {
                 item.showAvatar = false
             }
             return item
@@ -207,7 +192,6 @@ const ChatBody = () => {
                         avatarGap={true}
                         messageListClass="h-[calc(100%-100px)]"
                         bubbleClass="max-w-[300px]"
-                        onInputChange={handleInputChange}
                     />
                 </Card>
             ) : (

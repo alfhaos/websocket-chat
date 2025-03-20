@@ -2,72 +2,35 @@ package com.member.chat.member_chat.chat.model.dto;
 
 import com.member.chat.member_chat.chat.model.entity.ChatLog;
 import com.member.chat.member_chat.common.util.date.DateFormatUtil;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
+import com.member.chat.member_chat.member.model.dto.MemberDto;
+import lombok.*;
+
+import java.util.Map;
 
 @NoArgsConstructor
 @AllArgsConstructor
+@Getter
+@Setter
 @Builder
 @ToString
 public class ChatLogDto {
 
-    private Long chatLogId;
-    private String sender;
+    private Long id;
+    private MemberDto sender;
     private String createDate;
     private String message;
     private int readCnt;
+    private boolean isMyMessage;
 
-
-    public static ChatLogDto fromEntity(ChatLog entity) {
+    public static ChatLogDto buildDto(Map<String, Object> map , MemberDto memberDto) {
 
         return ChatLogDto.builder()
-                .chatLogId(entity.getId())
-                .sender(entity.getCreateUser())
-                .createDate(DateFormatUtil.time(entity.getCreatedTime()))
-                .message(entity.getMessage())
-                .readCnt(entity.getReadCnt())
+                .id((Long) map.get("id"))
+                .sender(memberDto)
+                .createDate((String) map.get("createTime"))
+                .message((String) map.get("message"))
+                .readCnt((Integer) map.get("readCnt"))
+                .isMyMessage((Boolean) map.get("isMyMessage"))
                 .build();
-    }
-
-    public Long getChatLogId() {
-        return chatLogId;
-    }
-
-    public String getSender() {
-        return sender;
-    }
-
-    public String getCreateDate() {
-        return createDate;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public int getReadCnt() {
-        return readCnt;
-    }
-
-    public void setChatLogId(Long chatLogId) {
-        this.chatLogId = chatLogId;
-    }
-
-    public void setSender(String sender) {
-        this.sender = sender;
-    }
-
-    public void setCreateDate(String createDate) {
-        this.createDate = createDate;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public void setReadCnt(int readCnt) {
-        this.readCnt = readCnt;
     }
 }

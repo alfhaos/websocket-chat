@@ -50,8 +50,8 @@ public class ChatServiceImpl implements ChatService{
     }
 
     @Override
-    public List<ChatLogDto> selectChatLog(String roomId) {
-        return chatRepository.selectChatLog(roomId);
+    public List<ChatLogDto> selectChatLog(String roomId, MemberDto memberDto) {
+        return chatRepository.selectChatLog(roomId, memberDto);
     }
 
     @Override

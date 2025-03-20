@@ -20,15 +20,9 @@ export type Message = {
         name: string
         profile: string
     }
-    attachments?: Array<{
-        type: 'image' | 'video' | 'audio' | 'misc'
-        source: File
-        mediaUrl: string
-    }>
-    content: string
-    timestamp: number | Date
-    type: 'regular' | 'reply' | 'deleted' | 'divider'
-    isMyMessage: boolean
+    message: string
+    createDate: string
+    myMessage: boolean
     showAvatar?: boolean
 }
 
@@ -39,7 +33,6 @@ export type SelectedChat = {
         name: string
         profile: string
     }
-    muted?: boolean
     chatType?: ChatType
     members?: {
         id: string
@@ -51,7 +44,6 @@ export type SelectedChat = {
 export type Messages = Message[]
 
 export type Conversation = {
-    id: string
     conversation: Messages
 }
 

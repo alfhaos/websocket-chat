@@ -18,7 +18,7 @@ public interface ChatRepository {
     List<ChatRoomDto> selectChatRoomList(Long memberId);
     List<MemberDto> selectTargetMemberInfo(Long roomId, String userId);
 
-    List<ChatLogDto> selectChatLog(String roomId);
+    List<ChatLogDto> selectChatLog(String roomId, MemberDto memberDto);
 
     void updateReadCntChatLog(MemberDto memberDto, String roomId);
 

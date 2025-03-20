@@ -35,3 +35,10 @@ export async function apiGetChatList<T>() {
         method: 'get',
     })
 }
+
+export async function apiGetChatLog<T>({ id }: { id: number }) {
+    return ApiService.fetchDataWithAxios<T>({
+        url: `/chat/chatLog/${id}`,
+        method: 'get',
+    })
+}

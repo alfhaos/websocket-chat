@@ -35,23 +35,23 @@ public class ChatController {
     private final WebSocketSessionManager clients;
 
     // 채팅내역 조회
-    @GetMapping("/chatLog")
+    @GetMapping("/chatLog/{id}")
     public CommonResponse selectChatLog(
             HttpServletRequest request
-            ,@RequestParam String roomId) {
+            ,@PathVariable String id) {
 
         String userName = redisUtil.getFromRedis(redisUtil.getKey(request));
         MemberDto memberDto = memberService.selectMemberByName(userName);
 
         // 읽음 처리
-        chatService.updateReadCntChatLog(memberDto, roomId);
+        chatService.updateReadCntChatLog(memberDto, id);
 
         // 채팅 내역 조회
-        List<ChatLogDto> result = chatService.selectChatLog(roomId);
+        List<ChatLogDto> result = chatService.selectChatLog(id, memberDto);
 
         // 웹소켓을 통해 실시간 읽음 처리
         try {
-            MemberDto targetDto = chatService.selectTargetInfo(roomId, memberDto.getId());
+            MemberDto targetDto = chatService.selectTargetInfo(id, memberDto.getId());
 
             WebSocketSession session = clients.getSession(targetDto.getName());
 
@@ -59,7 +59,7 @@ public class ChatController {
 
             ChatMessageDto messageDto = new ChatMessageDto();
             messageDto.setCommandType(COMMAND_CHAT_TYPE.READCHAT.getValue());
-            messageDto.setChatRoomId(Long.parseLong(roomId));
+            messageDto.setChatRoomId(Long.parseLong(id));
             messageDto.setTarget(targetDto.getName());
             messageDto.setSender(memberDto.getName());
             messageDto.setMessage(COMMAND_CHAT_TYPE.READCHAT.getMessage());

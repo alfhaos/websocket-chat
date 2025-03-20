@@ -10,16 +10,10 @@ export type MessageProps = {
         name: string
         avatarImageUrl?: string
     }
-    content?: string | ReactNode
-    timestamp?: Date | number
-    type: 'regular' | 'reply' | 'deleted' | 'divider'
-    attachments?: Array<{
-        type: 'image' | 'video' | 'audio' | 'misc'
-        source: File
-        mediaUrl: string
-    }>
+    message?: string | ReactNode
+    createDate?: string
     showAvatar?: boolean
-    isMyMessage?: boolean
+    myMessage?: boolean
     avatarGap?: boolean
     bubbleClass?: string
     customRenderer?: () => string | ReactNode
@@ -29,10 +23,10 @@ export type MessageProps = {
 const Message = (props: MessageProps) => {
     const {
         attachments,
-        content,
+        message,
         showAvatar = true,
         avatarGap,
-        isMyMessage,
+        myMessage,
         sender,
         type,
         customRenderer,
@@ -46,20 +40,20 @@ const Message = (props: MessageProps) => {
                 <></>
             ) : (
                 <div
-                    className={classNames('flex', isMyMessage && 'justify-end')}
+                    className={classNames('flex', myMessage && 'justify-end')}
                 >
                     <div className="flex flex-col">
                         <div
                             className={classNames(
                                 'inline-flex items-end gap-2',
-                                isMyMessage && 'justify-end flex-row-reverse',
+                                myMessage && 'justify-end flex-row-reverse',
                             )}
                         >
                             {showAvatar && (
                                 <div className={classNames('w-[35px]')}>
                                     {avatarGap && (
                                         <Avatar
-                                            src={sender.avatarImageUrl}
+                                            src={sender.profile}
                                             size={35}
                                         />
                                     )}
@@ -81,7 +75,7 @@ const Message = (props: MessageProps) => {
                                                     attachments={attachments}
                                                 />
                                             )}
-                                        {content}
+                                        {message}
                                     </>
                                 )}
                             </div>
@@ -91,7 +85,7 @@ const Message = (props: MessageProps) => {
                                 <div
                                     className={classNames(
                                         'flex items-end gap-2',
-                                        isMyMessage && ' flex-row-reverse',
+                                        myMessage && ' flex-row-reverse',
                                     )}
                                 >
                                     {showAvatar && avatarGap && (

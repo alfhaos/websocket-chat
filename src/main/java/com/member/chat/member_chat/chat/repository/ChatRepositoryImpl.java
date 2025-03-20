@@ -20,6 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+
+import static com.member.chat.member_chat.chat.model.dto.ChatLogDto.buildDto;
 
 @Repository
 @RequiredArgsConstructor
@@ -92,13 +95,16 @@ public class ChatRepositoryImpl implements ChatRepository{
     }
 
     @Override
-    public List<ChatLogDto> selectChatLog(String roomId) {
-        List<ChatLog> list = chatLogJpaRepository.findByChatRoomIdOrderByCreatedTime(Long.parseLong(roomId));
-        List<ChatLogDto> dtoList = new ArrayList<>();
-        for (ChatLog chatLog : list) {
-            dtoList.add(ChatLogDto.fromEntity(chatLog));
+    public List<ChatLogDto> selectChatLog(String roomId, MemberDto memberDto) {
+        List<Map<String, Object>> list = chatLogJpaRepository.selectChatLog(Long.parseLong(roomId), memberDto.getName());
+        List<ChatLogDto> result = new ArrayList<>();
+        for (Map<String, Object> map : list) {
+            MemberDto sender = new MemberDto((Long) map.get("memberId"), (String) map.get("name"),(String) map.get("profile"));
+            ChatLogDto chatLogDto = buildDto(map, sender);
+            result.add(chatLogDto);
         }
-        return dtoList;
+
+        return result;
     }
 
     @Transactional

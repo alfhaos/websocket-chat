@@ -15,7 +15,7 @@ import static com.member.chat.member_chat.common.util.CommonResponseUtil.success
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/auths")
+@RequestMapping("/api")
 public class MemberController {
 
     private final MemberService memberService;

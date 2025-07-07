@@ -108,7 +108,7 @@ public class ChatServiceImplTest {
     @Transactional
     public void selectChatLog() {
         String roomId = "8";
-        List<ChatLogDto> result = chatService.selectChatLog(roomId);
+        List<ChatLogDto> result = chatService.selectChatLog(roomId, null);
 
         for (ChatLogDto chatLogDto : result) {
             System.out.println(chatLogDto.toString());

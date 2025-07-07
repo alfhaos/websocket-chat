@@ -26,7 +26,7 @@ public interface ChatService {
     List<ChatRoomDto> selectChatRoomList(MemberDto mebmerDto);
 
     // 채팅 내역 조회
-    List<ChatLogDto> selectChatLog(String roomId);
+    List<ChatLogDto> selectChatLog(String roomId, MemberDto memberDto);
 
     // 채팅 읽음 처리
     void updateReadCntChatLog(MemberDto memberDto, String roomId);

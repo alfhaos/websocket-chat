@@ -43,6 +43,8 @@ public interface ChatLogJpaRepository extends JpaRepository<ChatLog, Long> {
             ON CL.CREATE_USER = M.NAME
         WHERE
             CL.CHAT_ROOM_ID = :id
+        ORDER BY
+            CL.ID ASC
     """, nativeQuery = true)
     List<Map<String, Object>> selectChatLog(@Param("id")long id, @Param("name") String name);
 }

@@ -7,6 +7,7 @@ public enum COMMAND_CHAT_TYPE {
 
     READCHAT("READCHAT", "read all chat"),
     NOTIFICATION("NOTIFICATION", "noti"),
+    SEND("SEND CAHT", "send message"),
     RECEIVE("RECEIVE", "receive message");
 
     private final String value;

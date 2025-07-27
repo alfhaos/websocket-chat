@@ -35,6 +35,8 @@ export type AuthRequestStatus = 'success' | 'failed' | ''
 export type AuthResult = Promise<{
     status: AuthRequestStatus
     message: string
+    data:{userId: string
+    userName: string}
 }>
 
 export type User = {

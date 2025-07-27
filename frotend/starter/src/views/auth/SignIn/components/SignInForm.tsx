@@ -44,7 +44,7 @@ const SignInForm = (props: SignInFormProps) => {
     } = useForm<SignInFormSchema>({
         defaultValues: {
             name: 'sender',
-            password: 'test123$',
+            password: 'test1234',
         },
         resolver: zodResolver(validationSchema),
     })
@@ -58,7 +58,7 @@ const SignInForm = (props: SignInFormProps) => {
             setSubmitting(true)
 
             const result = await signIn({ name, password })
-
+            console.log(result);
             if (result?.status === 'failed') {
                 setMessage?.(result.message)
             }

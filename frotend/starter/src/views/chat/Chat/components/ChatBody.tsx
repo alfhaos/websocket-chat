@@ -145,7 +145,6 @@ const ChatBody = () => {
     // }, [selectedChat.id, conversation])
     let webSocketRef = useRef<ChatSocket | null>(null);
     useEffect(() => {
-        console.log(user);
         if (selectedChat.id) {
             setConversation([])
             fetchChat()

@@ -5,6 +5,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
+
 @Component
 @RequiredArgsConstructor
 public class RedisUtil {
@@ -14,7 +16,13 @@ public class RedisUtil {
 
     // 값 저장
     public void saveToRedis(String key, String value) {
-        redisTemplate.opsForValue().set(key, value);
+        try {
+            System.out.println("키: " + key);
+            System.out.println("값: " + value);
+            redisTemplate.opsForValue().set(key, value, Duration.ofMinutes(30));
+        } catch (Exception e) {
+            System.err.println("Redis 저장 실패: " + e.getMessage());
+        }
     }
 
     // 값 조회

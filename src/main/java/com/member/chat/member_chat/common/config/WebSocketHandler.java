@@ -2,9 +2,7 @@ package com.member.chat.member_chat.common.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.member.chat.member_chat.chat.command.CommandFactory;
-import com.member.chat.member_chat.chat.command.ReceiveChatCommand;
 import com.member.chat.member_chat.chat.command.WebSocketCommand;
-import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.constants.COMMAND_CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
 import com.member.chat.member_chat.chat.redis.service.RedisPublisher;
@@ -12,17 +10,13 @@ import com.member.chat.member_chat.chat.service.ChatService;
 import com.member.chat.member_chat.member.model.entity.Member;
 import com.member.chat.member_chat.member.repository.jpa.MemberJpaRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
-import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static com.member.chat.member_chat.util.MyLogger.log;
 

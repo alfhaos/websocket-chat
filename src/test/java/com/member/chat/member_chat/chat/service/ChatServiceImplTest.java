@@ -14,9 +14,11 @@ import com.member.chat.member_chat.member.repository.jpa.MemberJpaRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.List;
 import java.util.Optional;
@@ -38,6 +40,8 @@ public class ChatServiceImplTest {
     @Autowired
     private ChatService chatService;
 
+    @Autowired
+    private RedisTemplate<String, String> redisTemplate;
 
     //샘플 데이터 insert
     @Test
@@ -119,5 +123,17 @@ public class ChatServiceImplTest {
         memberDto.setName("sender");
 
         chatService.updateReadCntChatLog(memberDto, roomId);
+    }
+    @Test
+    @Rollback(value = true)
+    @Transactional
+    public void testRedisConnection() {
+            // Redis에 키-값 저장
+            redisTemplate.opsForValue().set("tt", "testValue");
+
+            // Redis에서 값 조회
+            String value = redisTemplate.opsForValue().get("tt");
+            System.out.println(value);
+
     }
 }

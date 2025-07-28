@@ -42,3 +42,6 @@ Redis:
    }
 
 4. 입장, 퇴장 알림 처리
+
+http://localhost:8080/profile/AB.png
+-> 사용자 프로필 경로 예시

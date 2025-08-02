@@ -13,27 +13,10 @@ import {TbChevronLeft} from 'react-icons/tb'
 import type {ChatType, GetConversationResponse, Message} from '../types'
 import ChatSocket from "@/views/chat/Chat/ChatSocket";
 import {useSessionUser} from "@/store/authStore";
-
-const getFileType = (file: File) => {
-    console.log('file.type', file.type)
-    switch (file.type) {
-        case 'image/jpg':
-        case 'image/jpeg':
-        case 'image/png':
-        case 'image/webp':
-            return 'image'
-        case 'video/mp4':
-        case 'video/avi':
-            return 'video'
-        case 'audio/mp3':
-        case 'audio/wav':
-            return 'audio'
-        default:
-            return 'misc'
-    }
-}
-
+import {useWebSocket} from "@/views/chat/Chat/Chat";
 const ChatBody = () => {
+
+    const socket = useWebSocket();
     const scrollRef = useRef<ScrollBarRef>(null)
     const selectedChat = useChatStore((state) => state.selectedChat)
     const conversationRecord = useChatStore((state) => state.conversationRecord)
@@ -53,6 +36,16 @@ const ChatBody = () => {
     const user = useSessionUser((state) => state.user)
     const { smaller } = useResponsive()
 
+    //Message from server: {"type":"PRIVATE","sender":"sender","target":"target","message":"우웩","chatRoomId":1,"commandType":"RECEIVE"}
+
+    useEffect(() => {
+        scrollToBottom()
+        if (socket) {
+            socket.onmessage = (event) => {
+                handlePushMessage(event.data);
+            };
+        }
+    }, [socket]);
     const scrollToBottom = () => {
         if (scrollRef.current) {
             scrollRef.current.scrollTop = scrollRef.current.scrollHeight
@@ -69,9 +62,24 @@ const ChatBody = () => {
     }
 
     const handlePushMessage = (message: Message) => {
-        pushConversationMessage(selectedChat.id as string, message)
+        const parsedData = JSON.parse(message);
+
+        // 데이터 변환 로직
+        const transformedMessage: Message = {
+            id: parsedData.id,
+            sender: {
+                id: String(parsedData.sender.id), // id를 문자열로 변환
+                name: parsedData.sender.name,
+                profile: parsedData.sender.profile,
+            },
+            createDate: parsedData.createDate.replace('T', ' ').split('.')[0], // ISO 형식 변환
+            message: parsedData.message,
+            myMessage: parsedData.myMessage || false, // 기본값 설정
+            showAvatar: parsedData.showAvatar !== undefined ? parsedData.showAvatar : true, // 기본값 설정
+        };
         setConversation((prevConversation) => {
-            prevConversation.push(message)
+            console.log(prevConversation)
+            prevConversation.push(transformedMessage)
             return structuredClone(prevConversation)
         })
     }
@@ -148,7 +156,6 @@ const ChatBody = () => {
         if (selectedChat.id) {
             setConversation([])
             fetchChat()
-            webSocketRef.current = new ChatSocket();
         }
     }, [selectedChat.id])
 
@@ -162,7 +169,6 @@ const ChatBody = () => {
     }
     const messageList = useMemo(() => {
         return conversation.map((item) => {
-            console.log(item.myMessage)
             if (item.myMessage) {
                 item.showAvatar = false
             }

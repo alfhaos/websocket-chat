@@ -102,18 +102,25 @@ export const useChatStore = create<ChatState & ChatAction>((set, get) => ({
         }),
     pushConversationMessage: (id, message) =>
         set(() => {
-            const previousConversationRecord = get().conversationRecord
-            const conversationRecord = structuredClone(
-                previousConversationRecord,
-            ).map((record) => {
+            const previousConversationRecord = get().conversationRecord;
+            const conversationRecord = structuredClone(previousConversationRecord).map((record) => {
                 if (id === record.id) {
-                    record.conversation.push(message)
+                    console.log(record);
+                    console.log(message);
+                    console.log(record.conversation);
+
+                    // conversation이 undefined일 경우 새로운 배열로 초기화
+                    const updatedConversation = [
+                        ...(record.conversation || []), // 기존 메시지 목록
+                        message, // 새로운 메시지 추가
+                    ];
+                    record.conversation = updatedConversation;
                 }
-                return record
-            })
+                return record;
+            });
             return {
                 conversationRecord,
-            }
+            };
         }),
     deleteConversationRecord: (payload) =>
         set(() => {

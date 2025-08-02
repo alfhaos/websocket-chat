@@ -1,9 +1,12 @@
-import { forwardRef, useState, useRef } from 'react'
+import {forwardRef, useState, useRef, useEffect} from 'react'
 import Button from '@/components/ui/Button'
 import Upload from '@/components/ui/Upload'
 import hooks from '@/components/ui/hooks'
 import { TbPhotoPlus, TbArrowRight } from 'react-icons/tb'
 import type { KeyboardEvent } from 'react'
+import {useWebSocket} from "@/views/chat/Chat/Chat";
+import {useChatStore} from "@/views/chat/Chat/store/chatStore";
+import socketMsgConvter from "@/views/chat/Chat/hooks/socketMsgConvter";
 
 export type ChatInputProps = {
     placeholder?: string
@@ -14,10 +17,35 @@ const { useMergeRef } = hooks
 
 const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>((props, ref) => {
     const [attachments, setAttachments] = useState<File[]>([])
-
+    // 현재 채팅방 정보
+    const selectedChat = useChatStore((state) => state.selectedChat)
     const { placeholder, onInputChange } = props
 
     const inputRef = useRef<HTMLInputElement>(null)
+    const socket = useWebSocket();
+
+    useEffect(() => {
+        if (socket) {
+            const logWebSocketState = () => {
+                // 0: CONNECTING - 연결이 아직 열리지 않은 상태.
+                // 1: OPEN - 연결이 열려 있고 통신이 가능한 상태.
+                // 2: CLOSING - 연결이 닫히는 중인 상태.
+                // 3: CLOSED - 연결이 닫힌 상태.
+                const stateMap = {
+                    0: 'CONNECTING',
+                    1: 'OPEN',
+                    2: 'CLOSING',
+                    3: 'CLOSED',
+                };
+                console.log('WebSocket State:', stateMap[socket.readyState]);
+            };
+            // 주기적으로 상태를 확인
+            const interval = setInterval(logWebSocketState, 1000);
+
+            // 컴포넌트 언마운트 시 정리
+            return () => clearInterval(interval);
+        }
+    }, [socket]);
 
     const handleInputClear = () => {
         if (inputRef.current) {
@@ -38,11 +66,17 @@ const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>((props, ref) => {
 
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key === 'Enter') {
-            onInputChange?.({
-                value: inputRef.current?.value || '',
-                attachments,
-            })
-            handleInputClear()
+            if (socket && socket.readyState === WebSocket.OPEN) {
+                const message = socketMsgConvter({
+                    chatInfo: selectedChat,
+                    msgData: inputRef.current?.value || '',
+                });
+                // 메시지를 JSON 문자열로 변환하여 전송
+                socket.send(JSON.stringify(message));
+                handleInputClear();
+            } else {
+                console.error('WebSocket is not connected');
+            }
         }
     }
 

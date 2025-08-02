@@ -75,6 +75,7 @@ public class WebSocketHandler extends TextWebSocketHandler {
         System.out.println("받는 사람: " + chatMessage.getTarget());
         System.out.println("내용: " + chatMessage.getMessage());
 
+        // 메세지 받았을떄 실행
         WebSocketCommand command = commandFactory.getCommand(COMMAND_CHAT_TYPE.RECEIVE.getValue());
         command.execute(session, chatMessage);
 

@@ -2,9 +2,16 @@ import Card from '@/components/ui/Card'
 import ChatSidebar from './components/ChatSidebar'
 import ChatBody from './components/ChatBody'
 import ContactInfoDrawer from './components/ContactInfoDrawer'
-import {useEffect, useState} from "react";
+import {createContext, useContext, useEffect, useState} from "react";
 import {useSessionUser} from "@/store/authStore";
 import Cookies from "js-cookie";
+
+
+// WebSocketContext 생성
+const WebSocketContext = createContext<WebSocket | null>(null);
+
+// WebSocketContext를 사용하는 커스텀 훅
+export const useWebSocket = () => useContext(WebSocketContext);
 
 const Chat = () => {
     const [messages, setMessages] = useState<string[]>([]);
@@ -22,10 +29,10 @@ const Chat = () => {
         };
 
         // Event: Message received
-        ws.onmessage = (event) => {
-            console.log('Message from server:', event.data);
-            setMessages((prev) => [...prev, event.data]);
-        };
+        // ws.onmessage = (event) => {
+        //     console.log('Message from server:', event.data);
+        //     setMessages((prev) => [...prev, event.data]);
+        // };
 
         // Event: Error occurred
         ws.onerror = (error) => {
@@ -43,7 +50,7 @@ const Chat = () => {
         };
     }, []);
     return (
-        <>
+        <WebSocketContext.Provider value={socket}>
             <Card className="h-full border-0" bodyClass="h-full flex flex-col">
                 <div className="flex flex-auto h-full gap-8">
                     <ChatSidebar />
@@ -51,7 +58,7 @@ const Chat = () => {
                 </div>
             </Card>
             <ContactInfoDrawer />
-        </>
+        </WebSocketContext.Provider>
     )
 }
 

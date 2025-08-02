@@ -4,8 +4,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.constants.COMMAND_CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
+import com.member.chat.member_chat.chat.model.dto.MessageForSenderDto;
+import com.member.chat.member_chat.chat.model.entity.ChatLog;
+import com.member.chat.member_chat.chat.model.entity.ChatRoom;
 import com.member.chat.member_chat.chat.redis.service.RedisPublisher;
+import com.member.chat.member_chat.chat.repository.jpa.ChatLogJpaRepository;
+import com.member.chat.member_chat.chat.repository.jpa.ChatRoomJpaRepository;
 import com.member.chat.member_chat.chat.service.ChatService;
+import com.member.chat.member_chat.member.model.entity.Member;
+import com.member.chat.member_chat.member.repository.jpa.MemberJpaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.stereotype.Component;
@@ -14,12 +21,18 @@ import org.springframework.web.socket.WebSocketSession;
 
 import java.io.IOException;
 import java.util.List;
+
+import static com.member.chat.member_chat.chat.model.dto.MessageForSenderDto.fromMemssage;
+
 @Component
 @RequiredArgsConstructor
 public class ReceiveChatCommand implements WebSocketCommand{
 
     private final ChatService chatService;
     private final RedisPublisher redisPublisher;
+    private final ChatLogJpaRepository chatLogJpaRepository;
+    private final ChatRoomJpaRepository chatRoomJpaRepository;
+    private final MemberJpaRepository memberJpaRepository;
 
     @Override
     public void execute(WebSocketSession session,ChatMessageDto chatMessage) throws IOException {
@@ -39,11 +52,18 @@ public class ReceiveChatCommand implements WebSocketCommand{
 
             chatMessage.setChatRoomId(chatRoomId);
             chatMessage.setCommandType(COMMAND_CHAT_TYPE.RECEIVE.getValue());
-            // redis에 메세지 전송
+
+            ChatRoom chatRoom = chatRoomJpaRepository.findByIdOrThrow(chatRoomId);
+            // 채팅 로그 저장
+            ChatLog chatLog = chatLogJpaRepository.save(ChatLog.buildEntity(chatRoom, chatMessage));
+            Member member = memberJpaRepository.findByNameOrThrow(chatLog.getCreateUser());
+            // redis에 메세지 전송 해서 구독중인 멤버들에게 메세지 전달
             redisPublisher.publish(new ChannelTopic(String.valueOf(chatMessage.getChatRoomId())), chatMessage);
 
+            // 메세지를 보낸 유저에게 응답 메세지 전송(이걸 활용해서 화면에 채팅목록 업데이트)
             ObjectMapper mapper = new ObjectMapper();
-            String response = mapper.writeValueAsString(chatMessage);
+            MessageForSenderDto message = fromMemssage(chatLog, member);
+            String response = mapper.writeValueAsString(message);
             session.sendMessage(new TextMessage(response));
         }
 

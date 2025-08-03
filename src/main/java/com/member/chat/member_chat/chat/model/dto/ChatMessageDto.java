@@ -19,5 +19,7 @@ public class ChatMessageDto implements Serializable {
     private Long chatRoomId;
 
     private String commandType;
+    // 발신자 고유 키
+    private String senderKey;
 
 }

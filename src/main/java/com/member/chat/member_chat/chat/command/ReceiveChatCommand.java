@@ -58,13 +58,15 @@ public class ReceiveChatCommand implements WebSocketCommand{
             ChatLog chatLog = chatLogJpaRepository.save(ChatLog.buildEntity(chatRoom, chatMessage));
             Member member = memberJpaRepository.findByNameOrThrow(chatLog.getCreateUser());
             // redis에 메세지 전송 해서 구독중인 멤버들에게 메세지 전달
-            redisPublisher.publish(new ChannelTopic(String.valueOf(chatMessage.getChatRoomId())), chatMessage);
-
-            // 메세지를 보낸 유저에게 응답 메세지 전송(이걸 활용해서 화면에 채팅목록 업데이트)
+            // WebSocketSession ID
             ObjectMapper mapper = new ObjectMapper();
             MessageForSenderDto message = fromMemssage(chatLog, member);
-            String response = mapper.writeValueAsString(message);
-            session.sendMessage(new TextMessage(response));
+            message.setSenderKey(session.getId());
+
+            redisPublisher.publish(new ChannelTopic(String.valueOf(chatMessage.getChatRoomId())), message);
+
+            // 메세지를 보낸 유저에게 응답 메세지 전송(이걸 활용해서 화면에 채팅목록 업데이트)
+
         }
 
     }

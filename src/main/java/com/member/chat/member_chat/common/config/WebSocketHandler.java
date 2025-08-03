@@ -44,15 +44,16 @@ public class WebSocketHandler extends TextWebSocketHandler {
         List<Long> chatRooms = chatService.selectMemberChatRoomsId(member.getId());
 
         // 사용자가 속한 채팅방 목록 구독
+        // 로컬에서 브라우저별 구독 불가..
         for (Long id : chatRooms) {
             redisPublisher.Subcribe(String.valueOf(id));
+            clients.addChatRoomSession(String.valueOf(id), session);
         }
 
-        session.getAttributes().put(member.getName(), member);
+        session.getAttributes().put(session.getId(), member);
 
         // 연결 후 clients에 담는다
-        clients.getSessions().put(member.getName(), session);
-
+        clients.addSession(session);
     }
 
     @Override
@@ -60,6 +61,7 @@ public class WebSocketHandler extends TextWebSocketHandler {
         redisPublisher.SubcribeCancel();
         // 연결 종료시 clients에 담는다
         clients.getSessions().remove(session.getId());
+        clients.deleteChatRoomSession(session);
     }
 
     @Override

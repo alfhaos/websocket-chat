@@ -18,6 +18,8 @@ public class MessageForSenderDto {
     private String createDate;
     private boolean myMessage;
     private Boolean showAvatar;
+    private String senderKey;
+    private Long chatRoomId;
 
     @Data
     @Builder
@@ -42,6 +44,7 @@ public class MessageForSenderDto {
                 .createDate(chatLog.getCreatedTime().toString())
                 .myMessage(true)
                 .showAvatar(true)
+                .chatRoomId(chatLog.getChatRoom().getId())
                 .build();
     }
 }

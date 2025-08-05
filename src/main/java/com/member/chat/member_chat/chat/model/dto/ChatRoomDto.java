@@ -12,6 +12,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
+@Getter
+@Setter
 public class ChatRoomDto {
     private Long roomId;
     private List<MemberDto> members;
@@ -28,54 +30,6 @@ public class ChatRoomDto {
 
     // 마지막 메세지 시간
     private String lastMessageDate;
-
-    public Long getRoomId() {
-        return roomId;
-    }
-
-    public List<MemberDto> getMembers() {
-        return members;
-    }
-
-    public CHAT_TYPE getChatType() {
-        return chatType;
-    }
-
-    public String getLastMessage() {
-        return lastMessage;
-    }
-
-    public Long getMessageCnt() {
-        return messageCnt;
-    }
-
-    public String getLastMessageDate() {
-        return lastMessageDate;
-    }
-
-    public void setRoomId(Long roomId) {
-        this.roomId = roomId;
-    }
-
-    public void setMembers(List<MemberDto> members) {
-        this.members = members;
-    }
-
-    public void setChatType(CHAT_TYPE chatType) {
-        this.chatType = chatType;
-    }
-
-    public void setLastMessage(String lastMessage) {
-        this.lastMessage = lastMessage;
-    }
-
-    public void setMessageCnt(Long messageCnt) {
-        this.messageCnt = messageCnt;
-    }
-
-    public void setLastMessageDate(String lastMessageDate) {
-        this.lastMessageDate = lastMessageDate;
-    }
 
     // 채팅방 목록 조회 생성자
     public ChatRoomDto(Long roomId, String chatType, String lastMessage, Long messageCnt, String lastMessageDate) {

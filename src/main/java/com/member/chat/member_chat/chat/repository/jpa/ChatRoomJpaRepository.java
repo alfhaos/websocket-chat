@@ -24,21 +24,21 @@ public interface ChatRoomJpaRepository extends JpaRepository<ChatRoom, Long> {
     List<Long> checkPrivateChatRoom(@Param("members") List<String> members, @Param("chatType") CHAT_TYPE chatType);
 
     @Query(value = """
-        SELECT 
-            CM.CHAT_ROOM_ID AS roomId,
-            CR."type"::TEXT AS chatType,
-            CL.MESSAGE      AS lastMessage,
-            (SELECT COUNT(*) FROM CHAT_LOG WHERE CHAT_ROOM_ID = CM.CHAT_ROOM_ID AND READ_CNT != 0) AS readCnt,
-            TO_CHAR(CL.CREATED_TIME, 'YYYY-MM-DD') AS lastMessageDate
-        FROM CHAT_MEMBER CM
-        JOIN CHAT_ROOM CR ON CM.CHAT_ROOM_ID = CR.ID
-        JOIN CHAT_LOG CL ON CM.CHAT_ROOM_ID = CL.CHAT_ROOM_ID
-        WHERE CM.MEMBER_ID = :memberId
-        AND CL.ID = (
-            SELECT MAX(ID)
-            FROM CHAT_LOG
-            WHERE CHAT_ROOM_ID = CM.CHAT_ROOM_ID
-        )
+            SELECT
+                CM.CHAT_ROOM_ID AS roomId,
+                CR."type"::TEXT AS chatType,
+                COALESCE(CL.MESSAGE, '') AS lastMessage,
+                (SELECT COUNT(*) FROM CHAT_LOG WHERE CHAT_ROOM_ID = CM.CHAT_ROOM_ID AND READ_CNT != 0) AS readCnt,
+                COALESCE(TO_CHAR(CL.CREATED_TIME, 'YYYY-MM-DD'), '') AS lastMessageDate
+            FROM CHAT_MEMBER CM
+            JOIN CHAT_ROOM CR ON CM.CHAT_ROOM_ID = CR.ID
+            LEFT JOIN CHAT_LOG CL ON CM.CHAT_ROOM_ID = CL.CHAT_ROOM_ID
+                AND CL.ID = (
+                    SELECT MAX(ID)
+                    FROM CHAT_LOG
+                    WHERE CHAT_ROOM_ID = CM.CHAT_ROOM_ID
+                )
+            WHERE CM.MEMBER_ID = :memberId
         """, nativeQuery = true)
     List<ChatRoomDto> selectChatRoomListByUserName(@Param("memberId") Long memberId);
 
@@ -59,4 +59,19 @@ public interface ChatRoomJpaRepository extends JpaRepository<ChatRoom, Long> {
             AND CM.MEMBER_ID != :memberId
     """, nativeQuery = true)
     List<MemberDto> selectTargetMemberInfo(@Param("roomId")Long roomId, @Param("memberId") Long memberId);
+    @Query(value = """
+        SELECT
+            MB.ID AS id
+            ,MB.NAME AS name
+            ,MB.profile AS profile
+        FROM MEMBER MB
+        LEFT JOIN CHAT_MEMBER CM ON MB.ID = CM.MEMBER_ID
+            AND CM.CHAT_ROOM_ID IN (
+                SELECT CHAT_ROOM_ID
+                FROM CHAT_MEMBER
+                WHERE MEMBER_ID = :memberId
+            )
+        WHERE CM.MEMBER_ID IS NULL
+    """, nativeQuery = true)
+    List<MemberDto> selectNewChatList(@Param("memberId") Long memberId);
 }

@@ -123,3 +123,7 @@ export type ChatRoomListResponse = {
     data: ChatRoom[];
     timestamp: string;
 };
+
+export type memberIds = {
+    memberId: []
+}

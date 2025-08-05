@@ -12,7 +12,7 @@ const socketMsgConvter = ({chatInfo, msgData}) => {
             return {
                 type: "PRIVATE",
                 sender: userName,
-                roomId: chatInfo.id,
+                chatRoomId: chatInfo.id,
                 target: chatInfo.user.name,
                 message: msgData,
             };
@@ -20,7 +20,7 @@ const socketMsgConvter = ({chatInfo, msgData}) => {
             return {
                 type: "GROUP",
                 sender: msgData.sender,
-                roomId: msgData.roomId,
+                chatRoomId: msgData.roomId,
                 message: msgData,
             };
         default:

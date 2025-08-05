@@ -47,7 +47,7 @@ public class ReceiveChatCommand implements WebSocketCommand{
             if (result.size() < 2) {
                 chatRoomId = chatService.createChatRoom(chatMessage);
             } else {
-                chatRoomId = result.get(0);
+                chatRoomId = chatMessage.getChatRoomId();
             }
 
             chatMessage.setChatRoomId(chatRoomId);

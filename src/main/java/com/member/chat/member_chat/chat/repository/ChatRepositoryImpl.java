@@ -117,4 +117,35 @@ public class ChatRepositoryImpl implements ChatRepository{
     public MemberDto selectTargetInfo(String roomId, Long id) {
         return chatMemberJpaRepository.selectTargetInfo(roomId, id);
     }
+
+    @Override
+    public List<MemberDto> selectNewChatList(Long id) {
+        return chatRoomJpaRepository.selectNewChatList(id);
+    }
+
+    @Override
+    public void createNewChatRoom(List<Long> memberIds) {
+
+        // 채팅방 생성
+        ChatRoom chatRoom = null;
+
+        // 참여 멤버가 2명 초과일 경우 그룹방 | 2명 이하 일경우 개인 채팅방
+        if(memberIds.size() > 2) {
+            chatRoom = new ChatRoom(CHAT_TYPE.GROUP);
+        }else {
+            chatRoom = new ChatRoom(CHAT_TYPE.PRIVATE);
+        }
+        chatRoomJpaRepository.save(chatRoom);
+
+        for (Long memberId : memberIds) {
+            Member member = memberJpaRepository.findByIdOrThrow(memberId);
+            ChatMember chatMember = ChatMember.builder()
+                .id(new ChatRoomMemberId(member.getId(), chatRoom.getId()))
+                .member(member)
+                .chatRoom(chatRoom)
+                .build();
+            chatMemberJpaRepository.save(chatMember);
+
+        }
+    }
 }

@@ -15,4 +15,10 @@ public interface MemberJpaRepository extends JpaRepository<Member,Long> {
         return findByName(name)
                 .orElseThrow(() -> new RuntimeException("User not found with name: " + name));
     }
+
+
+    default Member findByIdOrThrow(Long id) {
+        return findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+    }
 }

@@ -23,4 +23,8 @@ public interface ChatRepository {
     void updateReadCntChatLog(MemberDto memberDto, String roomId);
 
     MemberDto selectTargetInfo(String roomId, Long id);
+
+    List<MemberDto> selectNewChatList(Long id);
+
+    void createNewChatRoom(List<Long> memberIds);
 }

@@ -1,27 +1,28 @@
-import { useEffect, useState, useMemo } from 'react'
+import {useEffect, useMemo, useState} from 'react'
 import Avatar from '@/components/ui/Avatar'
 import Button from '@/components/ui/Button'
 import Dialog from '@/components/ui/Dialog'
 import ScrollBar from '@/components/ui/ScrollBar'
 import DebouceInput from '@/components/shared/DebouceInput'
 import classNames from '@/utils/classNames'
-import { apiGetContacts } from '@/services/ChatService'
-import { TbSearch, TbCheck } from 'react-icons/tb'
+import {apiCreateNewChatRoom, apiGetChatLog, apiGetNewChatList} from '@/services/ChatService'
+import {TbCheck, TbSearch} from 'react-icons/tb'
 import useSWRMutation from 'swr/mutation'
-import type { GetContactsResponse, UserDetails } from '../types'
+import type {GetContactsResponse, UserDetails} from '../types'
+import {ChatRoomListResponse, GetConversationResponse} from "../types";
 
 async function getContacts() {
-    const data = await apiGetContacts<GetContactsResponse>()
-    return data
+    const response = await apiGetNewChatList<GetContactsResponse>()
+    return response.data;
 }
 
-const NewChat = () => {
+const NewChat = ({ updateChatRoomList }: { updateChatRoomList: (rooms: ChatRoomListResponse[]) => void }) => {
     const [contactListDialog, setContactListDialog] = useState(false)
     const [selectedContact, setSelectedContact] = useState<UserDetails[]>([])
     const [query, setQuery] = useState('')
 
     const { data, trigger: fetchContacts } = useSWRMutation(
-        `/api/contacts/`,
+        `/chat/newChatList`,
         getContacts,
     )
 
@@ -48,8 +49,13 @@ const NewChat = () => {
         }
     }, [data, query])
 
-    const handleDialogClose = () => {
+    const handleDialogClose = async () => {
         setContactListDialog(false)
+        let ids = selectedContact.map(contact => contact.id);
+        const resp = await apiCreateNewChatRoom<ChatRoomListResponse>({
+            ids: ids,
+        })
+        updateChatRoomList(resp);
         setSelectedContact([])
     }
 

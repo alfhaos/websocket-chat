@@ -11,7 +11,7 @@ import useDebounce from '@/utils/hooks/useDebounce'
 import {TbSearch, TbVolumeOff, TbX} from 'react-icons/tb'
 import type {ChatType} from '../types'
 import {ChatRoomListResponse} from "../types";
-import useSWR from "swr";
+import useSWR, {mutate} from "swr";
 import {apiGetChatList} from "@/services/ChatService";
 
 const ChatList = () => {
@@ -73,7 +73,10 @@ const ChatList = () => {
         ['/api/chat/chatRoomList'],
         () => apiGetChatList<ChatRoomListResponse>()
     )
-
+    const updateChatRoomList = (newData: ChatRoomListResponse[]) => {
+        // SWR 캐시를 업데이트
+        mutate(['/api/chat/chatRoomList'], newData, false);
+    };
     return (
         <div className="flex flex-col justify-between h-full">
             <div className="mb-4">
@@ -152,7 +155,7 @@ const ChatList = () => {
                         ))}
                 </div>
             </ScrollBar>
-            <NewChat />
+            <NewChat updateChatRoomList={updateChatRoomList}  />
         </div>
     )
 }

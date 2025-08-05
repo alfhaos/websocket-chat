@@ -6,6 +6,7 @@ import com.member.chat.member_chat.chat.model.constants.COMMAND_CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.dto.ChatLogDto;
 import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
 import com.member.chat.member_chat.chat.model.dto.ChatRoomDto;
+import com.member.chat.member_chat.chat.model.dto.NewChatListDto;
 import com.member.chat.member_chat.chat.service.ChatService;
 import com.member.chat.member_chat.common.config.WebSocketSessionManager;
 import com.member.chat.member_chat.common.util.CommonResponse;
@@ -19,6 +20,7 @@ import org.springframework.web.socket.WebSocketSession;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 import static com.member.chat.member_chat.util.MyLogger.log;
 
@@ -81,6 +83,29 @@ public class ChatController {
         MemberDto member = memberService.selectMemberByName(redisUtil.getFromRedis(redisUtil.getKey(request)));
 
         List<ChatRoomDto> list = chatService.selectChatRoomList(member);
+        return new CommonResponse<>(list);
+    }
+    // 새 채팅을 위한 채팅방 목록 조회(현재 사용자랑 채팅을 진행하지 않은 사용자 목록 출력)
+    @GetMapping("/newChatList")
+    public CommonResponse<List<NewChatListDto>> selectNewChatList(
+            HttpServletRequest request
+    ) {
+        MemberDto member = memberService.selectMemberByName(redisUtil.getFromRedis(redisUtil.getKey(request)));
+
+        List<NewChatListDto> list = chatService.selectNewChatList(member);
+        return new CommonResponse<>(list);
+    }
+    // 새 채팅을 위한 채팅방 목록 조회(현재 사용자랑 채팅을 진행하지 않은 사용자 목록 출력)
+    @PostMapping("/createNewChatRoom")
+    public CommonResponse<List<ChatRoomDto>> createNewChatRoom(
+            HttpServletRequest request,
+         @RequestBody Map<String, List<String>> payload
+    ) {
+        // JSON 데이터에서 "ids" 키에 해당하는 값 추출
+        List<String> memberIds = payload.get("ids");
+        MemberDto member = memberService.selectMemberByName(redisUtil.getFromRedis(redisUtil.getKey(request)));
+
+        List<ChatRoomDto> list = chatService.createNewChatRoom(member, memberIds);
         return new CommonResponse<>(list);
     }
 }

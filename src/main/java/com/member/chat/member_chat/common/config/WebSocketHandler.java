@@ -58,6 +58,7 @@ public class WebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) throws Exception {
+        // 채팅방 구독 취소
         redisPublisher.SubcribeCancel();
         // 연결 종료시 clients에 담는다
         clients.getSessions().remove(session.getId());

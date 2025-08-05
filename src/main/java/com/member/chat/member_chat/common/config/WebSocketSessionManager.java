@@ -32,7 +32,7 @@ public class WebSocketSessionManager {
         chatRoomSessions.put(roomId, temp);
     }
     public void deleteChatRoomSession(WebSocketSession session) {
-        for (String s : sessions.keySet()) {
+        for (String s : chatRoomSessions.keySet()) {
             List<WebSocketSession> temp = chatRoomSessions.get(s);
             if (temp != null) {
                 temp.remove(session);

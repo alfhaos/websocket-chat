@@ -46,6 +46,7 @@ const Chat = () => {
 
         // Cleanup on component unmount
         return () => {
+            console.log('웹소켓 종료');
             ws.close();
         };
     }, []);

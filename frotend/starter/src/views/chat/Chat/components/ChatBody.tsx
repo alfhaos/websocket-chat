@@ -42,7 +42,9 @@ const ChatBody = () => {
         scrollToBottom()
         if (socket) {
             socket.onmessage = (event) => {
+                console.log("서버로부터 메세지 받음: " , event.data)
                 handlePushMessage(event.data);
+                scrollToBottom();
             };
         }
     }, [socket]);
@@ -63,7 +65,6 @@ const ChatBody = () => {
 
     const handlePushMessage = (message: Message) => {
         const parsedData = JSON.parse(message);
-
         // 데이터 변환 로직
         const transformedMessage: Message = {
             id: parsedData.id,
@@ -78,10 +79,8 @@ const ChatBody = () => {
             showAvatar: parsedData.showAvatar !== undefined ? parsedData.showAvatar : true, // 기본값 설정
         };
         setConversation((prevConversation) => {
-            console.log(prevConversation)
-            prevConversation.push(transformedMessage)
-            return structuredClone(prevConversation)
-        })
+              return [...prevConversation, transformedMessage];
+        });
     }
 
     const cardHeaderProps = {

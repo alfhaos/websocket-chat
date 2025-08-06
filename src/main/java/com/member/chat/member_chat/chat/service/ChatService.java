@@ -1,9 +1,6 @@
 package com.member.chat.member_chat.chat.service;
 
-import com.member.chat.member_chat.chat.model.dto.ChatLogDto;
-import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
-import com.member.chat.member_chat.chat.model.dto.ChatRoomDto;
-import com.member.chat.member_chat.chat.model.dto.NewChatListDto;
+import com.member.chat.member_chat.chat.model.dto.*;
 import com.member.chat.member_chat.chat.model.entity.ChatRoom;
 import com.member.chat.member_chat.member.model.dto.MemberDto;
 
@@ -40,4 +37,10 @@ public interface ChatService {
 
     // 새로운 채팅방 생성
     List<ChatRoomDto> createNewChatRoom(MemberDto member, List<String> ids);
+    
+    // 알림 여부 확인
+    int countNotification(Long id);
+
+    // 알림 목록 조회
+    List<NotificationDto> SelectNotificationList(MemberDto member);
 }

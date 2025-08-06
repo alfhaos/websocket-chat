@@ -1,6 +1,7 @@
 package com.member.chat.member_chat.chat.redis.service;
 
 import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
+import com.member.chat.member_chat.chat.model.dto.CommonMsgDto;
 import com.member.chat.member_chat.chat.model.dto.MessageForSenderDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -22,7 +23,7 @@ public class RedisPublisher {
         redisMessageListenerContainer.addMessageListener(redisSubscribeListener, new ChannelTopic(channel));
     }
 
-    public void publish(ChannelTopic topic, MessageForSenderDto dto) {
+    public void publish(ChannelTopic topic, CommonMsgDto dto) {
         template.convertAndSend(topic.getTopic(), dto);
     }
 

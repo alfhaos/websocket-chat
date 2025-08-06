@@ -13,7 +13,7 @@ import {TbChevronLeft} from 'react-icons/tb'
 import type {ChatType, GetConversationResponse, Message} from '../types'
 import ChatSocket from "@/views/chat/Chat/ChatSocket";
 import {useSessionUser} from "@/store/authStore";
-import {useWebSocket} from "@/views/chat/Chat/Chat";
+import {useWebSocket, useWebSocketEvents} from "@/components/layouts/PostLoginLayout/components/CollapsibleSide";
 const ChatBody = () => {
 
     const socket = useWebSocket();
@@ -36,18 +36,29 @@ const ChatBody = () => {
     const user = useSessionUser((state) => state.user)
     const { smaller } = useResponsive()
 
+    const WebSocketEventEmitter = useWebSocketEvents();
+
     //Message from server: {"type":"PRIVATE","sender":"sender","target":"target","message":"우웩","chatRoomId":1,"commandType":"RECEIVE"}
 
     useEffect(() => {
         scrollToBottom()
-        if (socket) {
-            socket.onmessage = (event) => {
-                console.log("서버로부터 메세지 받음: " , event.data)
-                handlePushMessage(event.data);
+           const handleMessage = (data: string) => {
+
+            const parsedData = JSON.parse(data);
+            if (parsedData.commandChatType === 'RECEIVE') {
+                console.log("서버로부터 메세지 받음: " , parsedData.data)
+                // 채팅 메시지 처리 로직
+                handlePushMessage(parsedData.data);
                 scrollToBottom();
-            };
-        }
-    }, [socket]);
+            }
+        };
+
+        WebSocketEventEmitter.on('message', handleMessage);
+
+        return () => {
+            WebSocketEventEmitter.off('message', handleMessage);
+        };
+    }, [WebSocketEventEmitter]);
     const scrollToBottom = () => {
         if (scrollRef.current) {
             scrollRef.current.scrollTop = scrollRef.current.scrollHeight
@@ -64,19 +75,18 @@ const ChatBody = () => {
     }
 
     const handlePushMessage = (message: Message) => {
-        const parsedData = JSON.parse(message);
         // 데이터 변환 로직
         const transformedMessage: Message = {
-            id: parsedData.id,
+            id: message.id,
             sender: {
-                id: String(parsedData.sender.id), // id를 문자열로 변환
-                name: parsedData.sender.name,
-                profile: parsedData.sender.profile,
+                id: String(message.sender.id), // id를 문자열로 변환
+                name: message.sender.name,
+                profile: message.sender.profile,
             },
-            createDate: parsedData.createDate.replace('T', ' ').split('.')[0], // ISO 형식 변환
-            message: parsedData.message,
-            myMessage: parsedData.myMessage || false, // 기본값 설정
-            showAvatar: parsedData.showAvatar !== undefined ? parsedData.showAvatar : true, // 기본값 설정
+            createDate: message.createDate.replace('T', ' ').split('.')[0], // ISO 형식 변환
+            message: message.message,
+            myMessage: message.myMessage || false, // 기본값 설정
+            showAvatar: message.showAvatar !== undefined ? message.showAvatar : true, // 기본값 설정
         };
         setConversation((prevConversation) => {
               return [...prevConversation, transformedMessage];

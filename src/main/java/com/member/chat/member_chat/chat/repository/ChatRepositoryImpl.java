@@ -11,6 +11,7 @@ import com.member.chat.member_chat.chat.model.entity.ChatRoomMemberId;
 import com.member.chat.member_chat.chat.repository.jpa.ChatLogJpaRepository;
 import com.member.chat.member_chat.chat.repository.jpa.ChatMemberJpaRepository;
 import com.member.chat.member_chat.chat.repository.jpa.ChatRoomJpaRepository;
+import com.member.chat.member_chat.chat.repository.jpa.NotificationJpaRepository;
 import com.member.chat.member_chat.member.model.dto.MemberDto;
 import com.member.chat.member_chat.member.model.entity.Member;
 import com.member.chat.member_chat.member.repository.jpa.MemberJpaRepository;
@@ -32,7 +33,7 @@ public class ChatRepositoryImpl implements ChatRepository{
     private final ChatMemberJpaRepository chatMemberJpaRepository;
     private final MemberJpaRepository memberJpaRepository;
     private final ChatLogJpaRepository chatLogJpaRepository;
-
+    private final NotificationJpaRepository notificationJpaRepository;
     @Override
     public List<Long> checkPrivateChatRoom(String sender, String target) {
         List<String> members = new ArrayList<>();
@@ -147,5 +148,10 @@ public class ChatRepositoryImpl implements ChatRepository{
             chatMemberJpaRepository.save(chatMember);
 
         }
+    }
+
+    @Override
+    public int countNotification(Long id) {
+        return notificationJpaRepository.countTargetNotification(id);
     }
 }

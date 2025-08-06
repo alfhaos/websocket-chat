@@ -3,7 +3,8 @@ package com.member.chat.member_chat.common;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
+import com.member.chat.member_chat.chat.model.constants.COMMAND_CHAT_TYPE;
+import com.member.chat.member_chat.chat.model.dto.CommonMsgDto;
 import com.member.chat.member_chat.chat.model.dto.MessageForSenderDto;
 import com.member.chat.member_chat.common.config.WebSocketSessionManager;
 import lombok.RequiredArgsConstructor;
@@ -15,11 +16,7 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-
-import static com.member.chat.member_chat.chat.model.dto.MessageForSenderDto.fromMemssage;
 
 @Slf4j
 @Component
@@ -34,29 +31,35 @@ public class RedisMessageSubscriber implements MessageListener {
 
         try {
             String messageBody = new String(message.getBody());
-            MessageForSenderDto chatMessage = objectMapper.readValue(messageBody, MessageForSenderDto.class);
-
-            String roomId = String.valueOf(chatMessage.getChatRoomId());
-
-            List<WebSocketSession> chatRoomSessions = sessionManager.getChatRoomSessions().get(roomId);
+            CommonMsgDto commonMsgDto = objectMapper.readValue(messageBody, CommonMsgDto.class);
 
 
-            for (WebSocketSession session : chatRoomSessions) {
-                if(session.getId().equals(chatMessage.getSenderKey())) {
-                    // 발신자
-                    chatMessage.setMyMessage(true);
-                    chatMessage.setShowAvatar(false);
-                } else {
-                    // 수신자
-                    chatMessage.setMyMessage(false);
-                    chatMessage.setShowAvatar(true);
-                }
-                if(session.isOpen()) {
-                    session.sendMessage(new TextMessage(
-                            objectMapper.writeValueAsString(chatMessage)));
+            // 채팅 메세지 수신일 경우
+            if(commonMsgDto.getCommandChatType().equals(COMMAND_CHAT_TYPE.RECEIVE)) {
+
+                MessageForSenderDto chatMessage = objectMapper.convertValue(commonMsgDto.getData(), MessageForSenderDto.class);
+                String roomId = String.valueOf(chatMessage.getChatRoomId());
+
+                List<WebSocketSession> chatRoomSessions = sessionManager.getChatRoomSessions().get(roomId);
+
+
+                for (WebSocketSession session : chatRoomSessions) {
+                    if(session.getId().equals(chatMessage.getSenderKey())) {
+                        // 발신자
+                        chatMessage.setMyMessage(true);
+                        chatMessage.setShowAvatar(false);
+                    } else {
+                        // 수신자
+                        chatMessage.setMyMessage(false);
+                        chatMessage.setShowAvatar(true);
+                    }
+                    if(session.isOpen()) {
+                        commonMsgDto.setData(chatMessage);
+                        session.sendMessage(new TextMessage(
+                                objectMapper.writeValueAsString(commonMsgDto)));
+                    }
                 }
             }
-
         } catch (JsonMappingException e) {
             throw new RuntimeException(e);
         } catch (JsonProcessingException e) {

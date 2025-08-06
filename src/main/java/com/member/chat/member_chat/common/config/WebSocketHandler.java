@@ -5,6 +5,7 @@ import com.member.chat.member_chat.chat.command.CommandFactory;
 import com.member.chat.member_chat.chat.command.WebSocketCommand;
 import com.member.chat.member_chat.chat.model.constants.COMMAND_CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
+import com.member.chat.member_chat.chat.model.dto.CommonMsgDto;
 import com.member.chat.member_chat.chat.redis.service.RedisPublisher;
 import com.member.chat.member_chat.chat.service.ChatService;
 import com.member.chat.member_chat.member.model.entity.Member;
@@ -71,16 +72,14 @@ public class WebSocketHandler extends TextWebSocketHandler {
         log("메세지 받음 : "+ message);
         log("세션 : "+ session);
         String payload = message.getPayload();
-        ChatMessageDto chatMessage = objectMapper.readValue(payload, ChatMessageDto.class);
+        CommonMsgDto socketMsg = objectMapper.readValue(payload, CommonMsgDto.class);
 
-        System.out.println("메시지 타입: " + chatMessage.getType());
-        System.out.println("보낸 사람: " + chatMessage.getSender());
-        System.out.println("받는 사람: " + chatMessage.getTarget());
-        System.out.println("내용: " + chatMessage.getMessage());
+        System.out.println("메시지 타입: " + socketMsg.getCommandChatType());
+        System.out.println("메시지 데이터: " + socketMsg.getData().toString());
 
         // 메세지 받았을떄 실행
-        WebSocketCommand command = commandFactory.getCommand(COMMAND_CHAT_TYPE.RECEIVE.getValue());
-        command.execute(session, chatMessage);
+        WebSocketCommand command = commandFactory.getCommand(socketMsg.getCommandChatType().getValue());
+        command.execute(session, socketMsg);
 
     }
 }

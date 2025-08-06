@@ -4,10 +4,10 @@ import Upload from '@/components/ui/Upload'
 import hooks from '@/components/ui/hooks'
 import { TbPhotoPlus, TbArrowRight } from 'react-icons/tb'
 import type { KeyboardEvent } from 'react'
-import {useWebSocket} from "@/views/chat/Chat/Chat";
 import {useChatStore} from "@/views/chat/Chat/store/chatStore";
 import socketMsgConvter from "@/views/chat/Chat/hooks/socketMsgConvter";
-
+import {useWebSocket} from "@/components/layouts/PostLoginLayout/components/CollapsibleSide";
+import { commonFormatMessage } from "@/utils/commonSocketMessageFormat"; // 추가된 import
 export type ChatInputProps = {
     placeholder?: string
     onInputChange?: (payload: { value: string; attachments: File[] }) => void
@@ -71,8 +71,10 @@ const ChatInput = forwardRef<HTMLInputElement, ChatInputProps>((props, ref) => {
                     chatInfo: selectedChat,
                     msgData: inputRef.current?.value || '',
                 });
+
+                let result = commonFormatMessage("RECEIVE", message);
                 // 메시지를 JSON 문자열로 변환하여 전송
-                socket.send(JSON.stringify(message));
+                socket.send(JSON.stringify(result));
                 handleInputClear();
             } else {
                 console.error('WebSocket is not connected');

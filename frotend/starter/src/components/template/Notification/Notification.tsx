@@ -1,24 +1,17 @@
-import { useEffect, useState, useRef } from 'react'
+import {useEffect, useRef, useState} from 'react'
 import classNames from 'classnames'
 import withHeaderItem from '@/utils/hoc/withHeaderItem'
+import type {DropdownRef} from '@/components/ui/Dropdown'
 import Dropdown from '@/components/ui/Dropdown'
 import ScrollBar from '@/components/ui/ScrollBar'
-import Spinner from '@/components/ui/Spinner'
 import Badge from '@/components/ui/Badge'
-import Button from '@/components/ui/Button'
-import Tooltip from '@/components/ui/Tooltip'
 import NotificationAvatar from './NotificationAvatar'
 import NotificationToggle from './NotificationToggle'
-import { HiOutlineMailOpen } from 'react-icons/hi'
-import {
-    apiGetNotificationList,
-    apiGetNotificationCount,
-} from '@/services/CommonService'
+import {apiGetNotificationCount, apiGetNotificationList,} from '@/services/CommonService'
 import isLastChild from '@/utils/isLastChild'
 import useResponsive from '@/utils/hooks/useResponsive'
-import { useNavigate } from 'react-router-dom'
-
-import type { DropdownRef } from '@/components/ui/Dropdown'
+import {useNavigate} from 'react-router-dom'
+import {useWebSocket, useWebSocketEvents} from "@/components/layouts/PostLoginLayout/components/CollapsibleSide";
 
 type NotificationList = {
     id: string
@@ -36,20 +29,38 @@ type NotificationList = {
 const notificationHeight = 'h-[280px]'
 
 const _Notification = ({ className }: { className?: string }) => {
+
     const [notificationList, setNotificationList] = useState<
         NotificationList[]
     >([])
     const [unreadNotification, setUnreadNotification] = useState(false)
-    const [noResult, setNoResult] = useState(false)
-    const [loading, setLoading] = useState(false)
+    const [noResult, setNoResult] = useState(true)
 
     const { larger } = useResponsive()
 
     const navigate = useNavigate()
 
+    const WebSocketEventEmitter = useWebSocketEvents();
+
+    useEffect(() => {
+        getNotificationCount()
+        const handleMessage = (data: string) => {
+            const parsedData = JSON.parse(data);
+            if (parsedData.type === 'NOTIFICATION') {
+                console.log('Notification received:', parsedData);
+                // 알림 처리 로직
+            }
+        };
+
+        WebSocketEventEmitter.on('message', handleMessage);
+
+        return () => {
+            WebSocketEventEmitter.off('message', handleMessage);
+        };
+    }, [WebSocketEventEmitter]);
     const getNotificationCount = async () => {
         const resp = await apiGetNotificationCount()
-        if (resp.count > 0) {
+        if (resp.data > 0) {
             setNoResult(false)
             setUnreadNotification(true)
         } else {
@@ -57,15 +68,9 @@ const _Notification = ({ className }: { className?: string }) => {
         }
     }
 
-    useEffect(() => {
-        getNotificationCount()
-    }, [])
-
     const onNotificationOpen = async () => {
         if (notificationList.length === 0) {
-            setLoading(true)
             const resp = await apiGetNotificationList()
-            setLoading(false)
             setNotificationList(resp)
         }
     }
@@ -98,13 +103,6 @@ const _Notification = ({ className }: { className?: string }) => {
 
     const notificationDropdownRef = useRef<DropdownRef>(null)
 
-    const handleViewAllActivity = () => {
-        navigate('/concepts/account/activity-log')
-        if (notificationDropdownRef.current) {
-            notificationDropdownRef.current.handleDropdownClose()
-        }
-    }
-
     return (
         <Dropdown
             ref={notificationDropdownRef}
@@ -120,16 +118,7 @@ const _Notification = ({ className }: { className?: string }) => {
         >
             <Dropdown.Item variant="header">
                 <div className="dark:border-gray-700 px-2 flex items-center justify-between mb-1">
-                    <h6>Notifications</h6>
-                    <Tooltip title="Mark all as read">
-                        <Button
-                            variant="plain"
-                            shape="circle"
-                            size="sm"
-                            icon={<HiOutlineMailOpen className="text-xl" />}
-                            onClick={onMarkAllAsRead}
-                        />
-                    </Tooltip>
+                    <h6>알림</h6>
                 </div>
             </Dropdown.Item>
             <ScrollBar
@@ -172,16 +161,6 @@ const _Notification = ({ className }: { className?: string }) => {
                             )}
                         </div>
                     ))}
-                {loading && (
-                    <div
-                        className={classNames(
-                            'flex items-center justify-center',
-                            notificationHeight,
-                        )}
-                    >
-                        <Spinner size={40} />
-                    </div>
-                )}
                 {noResult && notificationList.length === 0 && (
                     <div
                         className={classNames(
@@ -190,32 +169,16 @@ const _Notification = ({ className }: { className?: string }) => {
                         )}
                     >
                         <div className="text-center">
-                            <img
-                                className="mx-auto mb-2 max-w-[150px]"
-                                src="/img/others/no-notification.png"
-                                alt="no-notification"
-                            />
                             <h6 className="font-semibold">No notifications!</h6>
                             <p className="mt-1">Please Try again later</p>
                         </div>
                     </div>
                 )}
             </ScrollBar>
-            <Dropdown.Item variant="header">
-                <div className="pt-4">
-                    <Button
-                        block
-                        variant="solid"
-                        onClick={handleViewAllActivity}
-                    >
-                        View All Activity
-                    </Button>
-                </div>
-            </Dropdown.Item>
         </Dropdown>
     )
 }
 
 const Notification = withHeaderItem(_Notification)
 
-export default Notification
+export default _Notification

@@ -3,10 +3,7 @@ package com.member.chat.member_chat.chat.controller;
 import com.member.chat.member_chat.chat.command.CommandFactory;
 import com.member.chat.member_chat.chat.command.WebSocketCommand;
 import com.member.chat.member_chat.chat.model.constants.COMMAND_CHAT_TYPE;
-import com.member.chat.member_chat.chat.model.dto.ChatLogDto;
-import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
-import com.member.chat.member_chat.chat.model.dto.ChatRoomDto;
-import com.member.chat.member_chat.chat.model.dto.NewChatListDto;
+import com.member.chat.member_chat.chat.model.dto.*;
 import com.member.chat.member_chat.chat.service.ChatService;
 import com.member.chat.member_chat.common.config.WebSocketSessionManager;
 import com.member.chat.member_chat.common.util.CommonResponse;
@@ -65,7 +62,9 @@ public class ChatController {
             messageDto.setTarget(targetDto.getName());
             messageDto.setSender(memberDto.getName());
             messageDto.setMessage(COMMAND_CHAT_TYPE.READCHAT.getMessage());
-            command.execute(session, messageDto);
+
+            CommonMsgDto commonMsgDto = new CommonMsgDto(COMMAND_CHAT_TYPE.READCHAT, messageDto);
+            command.execute(session, commonMsgDto);
 
         } catch (Exception e) {
             log(e.getMessage());
@@ -107,5 +106,25 @@ public class ChatController {
 
         List<ChatRoomDto> list = chatService.createNewChatRoom(member, memberIds);
         return new CommonResponse<>(list);
+    }
+
+    @GetMapping("/notification/count")
+    public CommonResponse<Integer> countNotification(
+            HttpServletRequest request
+    ) {
+        MemberDto member = memberService.selectMemberByName(redisUtil.getFromRedis(redisUtil.getKey(request)));
+
+        int result  = chatService.countNotification(member.getId());
+        return new CommonResponse<>(result);
+    }
+
+    @GetMapping("/notification/list")
+    public CommonResponse<List<NotificationDto>> SelectNotificationList(
+            HttpServletRequest request
+    ) {
+        MemberDto member = memberService.selectMemberByName(redisUtil.getFromRedis(redisUtil.getKey(request)));
+
+        List<NotificationDto> result  = chatService.SelectNotificationList(member);
+        return new CommonResponse<>(result);
     }
 }

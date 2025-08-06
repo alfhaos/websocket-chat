@@ -27,4 +27,6 @@ public interface ChatRepository {
     List<MemberDto> selectNewChatList(Long id);
 
     void createNewChatRoom(List<Long> memberIds);
+
+    int countNotification(Long id);
 }

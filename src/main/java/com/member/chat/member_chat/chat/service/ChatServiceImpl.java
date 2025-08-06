@@ -2,10 +2,7 @@ package com.member.chat.member_chat.chat.service;
 
 import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.constants.COMMAND_CHAT_TYPE;
-import com.member.chat.member_chat.chat.model.dto.ChatLogDto;
-import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
-import com.member.chat.member_chat.chat.model.dto.ChatRoomDto;
-import com.member.chat.member_chat.chat.model.dto.NewChatListDto;
+import com.member.chat.member_chat.chat.model.dto.*;
 import com.member.chat.member_chat.chat.model.entity.ChatRoom;
 import com.member.chat.member_chat.chat.repository.ChatRepository;
 import com.member.chat.member_chat.member.model.dto.MemberDto;
@@ -99,5 +96,15 @@ public class ChatServiceImpl implements ChatService{
             room.setMembers(members);
         }
         return rooms;
+    }
+
+    @Override
+    public int countNotification(Long id) {
+        return chatRepository.countNotification(id);
+    }
+
+    @Override
+    public List<NotificationDto> SelectNotificationList(MemberDto member) {
+        return null;
     }
 }

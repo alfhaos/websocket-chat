@@ -1,9 +1,11 @@
 package com.member.chat.member_chat.chat.command;
 
+import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.constants.COMMAND_CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
+import com.member.chat.member_chat.chat.model.dto.CommonMsgDto;
 import com.member.chat.member_chat.chat.model.dto.MessageForSenderDto;
 import com.member.chat.member_chat.chat.model.entity.ChatLog;
 import com.member.chat.member_chat.chat.model.entity.ChatRoom;
@@ -33,11 +35,13 @@ public class ReceiveChatCommand implements WebSocketCommand{
     private final ChatLogJpaRepository chatLogJpaRepository;
     private final ChatRoomJpaRepository chatRoomJpaRepository;
     private final MemberJpaRepository memberJpaRepository;
+    private final ObjectMapper objectMapper;
 
     @Override
-    public void execute(WebSocketSession session,ChatMessageDto chatMessage) throws IOException {
+    public void execute(WebSocketSession session, CommonMsgDto commonMsgDto) throws IOException {
 
-
+        String jsonData = objectMapper.writeValueAsString(commonMsgDto.getData());
+        ChatMessageDto chatMessage = objectMapper.readValue(jsonData, ChatMessageDto.class);
          // 개인간 채팅 일 경우
         if(chatMessage.getType().equals(CHAT_TYPE.PRIVATE.name())) {
             Long chatRoomId = 0L;
@@ -59,11 +63,11 @@ public class ReceiveChatCommand implements WebSocketCommand{
             Member member = memberJpaRepository.findByNameOrThrow(chatLog.getCreateUser());
             // redis에 메세지 전송 해서 구독중인 멤버들에게 메세지 전달
             // WebSocketSession ID
-            ObjectMapper mapper = new ObjectMapper();
             MessageForSenderDto message = fromMemssage(chatLog, member);
             message.setSenderKey(session.getId());
 
-            redisPublisher.publish(new ChannelTopic(String.valueOf(chatMessage.getChatRoomId())), message);
+            commonMsgDto.setData(message);
+            redisPublisher.publish(new ChannelTopic(String.valueOf(chatMessage.getChatRoomId())), commonMsgDto);
 
             // 메세지를 보낸 유저에게 응답 메세지 전송(이걸 활용해서 화면에 채팅목록 업데이트)
 

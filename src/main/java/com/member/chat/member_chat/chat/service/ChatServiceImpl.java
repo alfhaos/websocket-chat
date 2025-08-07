@@ -4,6 +4,7 @@ import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.constants.COMMAND_CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.dto.*;
 import com.member.chat.member_chat.chat.model.entity.ChatRoom;
+import com.member.chat.member_chat.chat.model.entity.Notification;
 import com.member.chat.member_chat.chat.repository.ChatRepository;
 import com.member.chat.member_chat.member.model.dto.MemberDto;
 import lombok.RequiredArgsConstructor;
@@ -105,6 +106,7 @@ public class ChatServiceImpl implements ChatService{
 
     @Override
     public List<NotificationDto> SelectNotificationList(MemberDto member) {
-        return null;
+
+        return chatRepository.selectNotificationList(member.getId());
     }
 }

@@ -1,6 +1,7 @@
 package com.member.chat.member_chat.chat.model.entity;
 
 import com.member.chat.member_chat.chat.model.constants.COMMAND_CHAT_TYPE;
+import com.member.chat.member_chat.common.util.CommonCreateEntity;
 import com.member.chat.member_chat.member.model.entity.Member;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -9,12 +10,14 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Comment;
 
+import java.time.LocalDateTime;
+
 @Entity
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
 @Builder
-public class Notification {
+public class Notification extends CommonCreateEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,4 +52,7 @@ public class Notification {
                 .build();
     }
 
+    public void updateDate() {
+        this.setCreatedTime(LocalDateTime.now());
+    }
 }

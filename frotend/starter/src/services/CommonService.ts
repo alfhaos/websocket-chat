@@ -11,20 +11,9 @@ export async function apiGetNotificationCount() {
 
 export async function apiGetNotificationList() {
     return ApiService.fetchDataWithAxios<
-        {
-            id: string
-            target: string
-            description: string
-            date: string
-            image: string
-            type: number
-            location: string
-            locationLabel: string
-            status: string
-            readed: boolean
-        }[]
+        CommonResponse<NotificationList[]>
     >({
-        url: '/caht/notification/list',
+        url: '/chat/notification/list',
         method: 'get',
     })
 }

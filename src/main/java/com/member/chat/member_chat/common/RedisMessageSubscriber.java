@@ -6,12 +6,17 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.member.chat.member_chat.chat.model.constants.COMMAND_CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.dto.CommonMsgDto;
 import com.member.chat.member_chat.chat.model.dto.MessageForSenderDto;
+import com.member.chat.member_chat.chat.model.entity.Notification;
+import com.member.chat.member_chat.chat.repository.jpa.NotificationJpaRepository;
 import com.member.chat.member_chat.common.config.WebSocketSessionManager;
+import com.member.chat.member_chat.member.model.entity.Member;
+import com.member.chat.member_chat.member.repository.jpa.MemberJpaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.Message;
 import org.springframework.data.redis.connection.MessageListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
@@ -24,6 +29,8 @@ import java.util.List;
 public class RedisMessageSubscriber implements MessageListener {
     private final ObjectMapper objectMapper;
     private final WebSocketSessionManager sessionManager;
+    private final MemberJpaRepository memberJpaRepository;
+    private final NotificationJpaRepository notificationJpaRepository;
     @Override
     public void onMessage(Message message, byte[] pattern) {
         // Redis에서 수신한 메시지를 ChatMessageDto로 변환
@@ -41,8 +48,6 @@ public class RedisMessageSubscriber implements MessageListener {
                 String roomId = String.valueOf(chatMessage.getChatRoomId());
 
                 List<WebSocketSession> chatRoomSessions = sessionManager.getChatRoomSessions().get(roomId);
-
-
                 for (WebSocketSession session : chatRoomSessions) {
                     if(session.getId().equals(chatMessage.getSenderKey())) {
                         // 발신자
@@ -58,6 +63,21 @@ public class RedisMessageSubscriber implements MessageListener {
                         session.sendMessage(new TextMessage(
                                 objectMapper.writeValueAsString(commonMsgDto)));
                     }
+                }
+
+                // 개인간의 채팅일 경우 상대방이 세션에 들어와 있으면 알림을 따로 보내지 않음
+                if(chatRoomSessions.size() < 2) {
+                    // 상대방이 세션에 없을 겅우 알림 저장
+                    Member targetMember = memberJpaRepository.findPrivateChatRoomMember(Long.parseLong(roomId), Long.parseLong(chatMessage.getSender().getId()));
+                    Notification notification = notificationJpaRepository.findByMemberAndTargetId(targetMember, Long.parseLong(roomId));
+                    if(notification == null) {
+                        // 알림이 없을 경우 새로 생성
+                        notification = Notification.createNotification(targetMember, Long.parseLong(roomId));
+                    } else {
+                        // 알림이 있을 경우 기존 알림의 생성 날짜만 업데이트
+                        notification.updateDate();
+                    }
+                    notificationJpaRepository.save(notification);
                 }
             }
         } catch (JsonMappingException e) {

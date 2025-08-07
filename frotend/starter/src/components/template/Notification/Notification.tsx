@@ -11,20 +11,7 @@ import {apiGetNotificationCount, apiGetNotificationList,} from '@/services/Commo
 import isLastChild from '@/utils/isLastChild'
 import useResponsive from '@/utils/hooks/useResponsive'
 import {useNavigate} from 'react-router-dom'
-import {useWebSocket, useWebSocketEvents} from "@/components/layouts/PostLoginLayout/components/CollapsibleSide";
-
-type NotificationList = {
-    id: string
-    target: string
-    description: string
-    date: string
-    image: string
-    type: number
-    location: string
-    locationLabel: string
-    status: string
-    readed: boolean
-}
+import {useWebSocketEvents} from "@/components/layouts/PostLoginLayout/components/CollapsibleSide";
 
 const notificationHeight = 'h-[280px]'
 
@@ -71,7 +58,7 @@ const _Notification = ({ className }: { className?: string }) => {
     const onNotificationOpen = async () => {
         if (notificationList.length === 0) {
             const resp = await apiGetNotificationList()
-            setNotificationList(resp)
+            setNotificationList(resp.data)
         }
     }
 

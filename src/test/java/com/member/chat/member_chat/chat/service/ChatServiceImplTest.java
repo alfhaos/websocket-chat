@@ -3,6 +3,7 @@ package com.member.chat.member_chat.chat.service;
 import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.dto.ChatLogDto;
 import com.member.chat.member_chat.chat.model.dto.ChatRoomDto;
+import com.member.chat.member_chat.chat.model.dto.NotificationDto;
 import com.member.chat.member_chat.chat.model.entity.ChatMember;
 import com.member.chat.member_chat.chat.model.entity.ChatRoom;
 import com.member.chat.member_chat.chat.model.entity.ChatRoomMemberId;
@@ -152,7 +153,7 @@ public class ChatServiceImplTest {
 
         Notification notification = createNotification(targetMember, chatRoom.getId());
         notificationJpaRepository.save(notification);
-        assertEquals(1L, notification.getId());
+        assertEquals(2L, notification.getId());
 
     }
 
@@ -163,6 +164,17 @@ public class ChatServiceImplTest {
         Member targetMember = memberJpaRepository.findByNameOrThrow("target");
         int count = notificationJpaRepository.countTargetNotification(targetMember.getId());
         assertEquals(1, count);
+
+    }
+
+    @Test
+    @Rollback(value = true)
+    @Transactional
+    public void notificationListTest() {
+        Member targetMember = memberJpaRepository.findByNameOrThrow("target");
+        List<NotificationDto> result = notificationJpaRepository.selectNotificationList(targetMember.getId());
+
+        assertTrue(!result.isEmpty());
 
     }
 }

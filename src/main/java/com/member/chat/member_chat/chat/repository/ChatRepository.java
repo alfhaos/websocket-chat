@@ -3,6 +3,8 @@ package com.member.chat.member_chat.chat.repository;
 import com.member.chat.member_chat.chat.model.dto.ChatLogDto;
 import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
 import com.member.chat.member_chat.chat.model.dto.ChatRoomDto;
+import com.member.chat.member_chat.chat.model.dto.NotificationDto;
+import com.member.chat.member_chat.chat.model.entity.Notification;
 import com.member.chat.member_chat.member.model.dto.MemberDto;
 
 import java.util.List;
@@ -29,4 +31,6 @@ public interface ChatRepository {
     void createNewChatRoom(List<Long> memberIds);
 
     int countNotification(Long id);
+
+    List<NotificationDto> selectNotificationList(Long id);
 }

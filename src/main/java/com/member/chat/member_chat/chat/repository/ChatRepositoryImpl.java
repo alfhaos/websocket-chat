@@ -4,10 +4,8 @@ import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.dto.ChatLogDto;
 import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
 import com.member.chat.member_chat.chat.model.dto.ChatRoomDto;
-import com.member.chat.member_chat.chat.model.entity.ChatLog;
-import com.member.chat.member_chat.chat.model.entity.ChatMember;
-import com.member.chat.member_chat.chat.model.entity.ChatRoom;
-import com.member.chat.member_chat.chat.model.entity.ChatRoomMemberId;
+import com.member.chat.member_chat.chat.model.dto.NotificationDto;
+import com.member.chat.member_chat.chat.model.entity.*;
 import com.member.chat.member_chat.chat.repository.jpa.ChatLogJpaRepository;
 import com.member.chat.member_chat.chat.repository.jpa.ChatMemberJpaRepository;
 import com.member.chat.member_chat.chat.repository.jpa.ChatRoomJpaRepository;
@@ -153,5 +151,10 @@ public class ChatRepositoryImpl implements ChatRepository{
     @Override
     public int countNotification(Long id) {
         return notificationJpaRepository.countTargetNotification(id);
+    }
+
+    @Override
+    public List<NotificationDto> selectNotificationList(Long id) {
+        return notificationJpaRepository.selectNotificationList(id);
     }
 }

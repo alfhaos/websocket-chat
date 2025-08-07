@@ -1,9 +1,11 @@
 package com.member.chat.member_chat.chat.model.dto;
 
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data
+@AllArgsConstructor
 public class NotificationDto {
     private String id;
     private String target;
@@ -14,5 +16,5 @@ public class NotificationDto {
     private String location;
     private String locationLabel;
     private String status;
-    private boolean readYn;
+    private boolean readed;
 }

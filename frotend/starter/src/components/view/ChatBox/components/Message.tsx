@@ -16,6 +16,7 @@ export type MessageProps = {
     myMessage?: boolean
     avatarGap?: boolean
     bubbleClass?: string
+    readCnt?:number
     customRenderer?: () => string | ReactNode
     customAction?: () => string | ReactNode
 }
@@ -32,6 +33,7 @@ const Message = (props: MessageProps) => {
         customRenderer,
         customAction,
         bubbleClass,
+        readCnt
     } = props
 
     return (
@@ -43,61 +45,50 @@ const Message = (props: MessageProps) => {
                     className={classNames('flex', myMessage && 'justify-end')}
                 >
                     <div className="flex flex-col">
-                        <div
-                            className={classNames(
-                                'inline-flex items-end gap-2',
-                                myMessage && 'justify-end flex-row-reverse',
-                            )}
-                        >
-                            {showAvatar && (
-                                <div className={classNames('w-[35px]')}>
-                                    {avatarGap && (
-                                        <Avatar
-                                            src={sender.profile}
-                                            size={35}
-                                        />
-                                    )}
-                                </div>
-                            )}
-                            <div
-                                className={classNames(
-                                    'bubble flex flex-col justify-center h-full max-w-[750px] rounded-xl px-5 py-2.5 bg-gray-100 dark:bg-gray-700 prose text-sm text-gray-900 dark:text-gray-100',
-                                    bubbleClass,
-                                )}
-                            >
-                                {customRenderer ? (
-                                    customRenderer()
-                                ) : (
-                                    <>
-                                        {attachments &&
-                                            attachments?.length > 0 && (
-                                                <Attachment
-                                                    attachments={attachments}
-                                                />
-                                            )}
-                                        {message}
-                                    </>
-                                )}
-                            </div>
-                        </div>
-                        {customAction && (
-                            <div>
-                                <div
-                                    className={classNames(
-                                        'flex items-end gap-2',
-                                        myMessage && ' flex-row-reverse',
-                                    )}
-                                >
-                                    {showAvatar && avatarGap && (
-                                        <div
-                                            className={classNames('w-[35px]')}
-                                        ></div>
-                                    )}
-                                    {customAction()}
-                                </div>
-                            </div>
+    <div className={classNames(
+        'inline-flex items-end gap-2',
+        myMessage && 'justify-end flex-row-reverse',
+    )}>
+        {showAvatar && (
+            <div className={classNames('w-[35px]')}>
+                {avatarGap && (
+                    <Avatar src={sender.profile} size={35} />
+                )}
+            </div>
+        )}
+        <div className="relative">
+            <div className={classNames(
+                'bubble flex flex-col justify-center h-full max-w-[750px] rounded-xl px-5 py-2.5 bg-gray-100 dark:bg-gray-700 prose text-sm text-gray-900 dark:text-gray-100',
+                bubbleClass,
+            )}>
+                {customRenderer ? customRenderer() : (
+                    <>
+                        {attachments && attachments?.length > 0 && (
+                            <Attachment attachments={attachments} />
                         )}
-                    </div>
+                        {message}
+                    </>
+                )}
+            </div>
+            {!myMessage && readCnt != 0 &&(
+                <span className="absolute -bottom-0 -right-2 text-[10px] text-gray-500">{readCnt}</span>
+            )}
+        </div>
+    </div>
+    {customAction && (
+        <div>
+            <div className={classNames(
+                'flex items-end gap-2',
+                myMessage && ' flex-row-reverse',
+            )}>
+                {showAvatar && avatarGap && (
+                    <div className={classNames('w-[35px]')}></div>
+                )}
+                {customAction()}
+            </div>
+        </div>
+    )}
+</div>
                 </div>
             )}
         </>

@@ -47,25 +47,28 @@ const MessageList = forwardRef<ScrollBarRef, MessageListProps>((props, ref) => {
                 >
                     <div className="flex flex-col gap-4 px-4">
                         {list.map((message, index) => (
-                            <Message
-                                key={message.id}
-                                showAvatar={showAvatar}
-                                avatarGap={avatarGap}
-                                bubbleClass={bubbleClass}
-                                {...message}
-                                {...(customRenderer
-                                    ? {
-                                          customRenderer: () =>
-                                              customRenderer(message, index),
-                                      }
-                                    : {})}
-                                {...(customAction
-                                    ? {
-                                          customAction: () =>
-                                              customAction(message, index),
-                                      }
-                                    : {})}
-                            />
+                            <>
+                                <Message
+                                    key={message.id}
+                                    showAvatar={showAvatar}
+                                    avatarGap={avatarGap}
+                                    bubbleClass={bubbleClass}
+                                    readCnt={message.readCnt}
+                                    {...message}
+                                    {...(customRenderer
+                                        ? {
+                                              customRenderer: () =>
+                                                  customRenderer(message, index),
+                                          }
+                                        : {})}
+                                    {...(customAction
+                                        ? {
+                                              customAction: () =>
+                                                  customAction(message, index),
+                                          }
+                                        : {})}
+                                />
+                            </>
                         ))}
                         {typing && (
                             <Message

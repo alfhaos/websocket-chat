@@ -114,7 +114,7 @@ public class ChatRepositoryImpl implements ChatRepository{
 
     @Override
     public MemberDto selectTargetInfo(String roomId, Long id) {
-        return chatMemberJpaRepository.selectTargetInfo(roomId, id);
+        return chatMemberJpaRepository.selectTargetInfo(Long.parseLong(roomId), id);
     }
 
     @Override

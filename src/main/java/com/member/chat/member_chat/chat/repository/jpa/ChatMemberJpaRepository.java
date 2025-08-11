@@ -22,10 +22,10 @@ public interface ChatMemberJpaRepository extends JpaRepository<ChatMember, ChatR
             ,MB."name"  AS name
             ,MB.PROFILE AS profile
         FROM
-            CHAT_MEMBER CM JOIN MEMBER MB ON CM.MEMBER_ID = MB.ID \s
+            CHAT_MEMBER CM JOIN MEMBER MB ON CM.MEMBER_ID = MB.ID
         WHERE
             CM.CHAT_ROOM_ID = :roomId
-            AND MEMBER_ID != id;
+            AND MEMBER_ID != :id
     """, nativeQuery = true)
-    MemberDto selectTargetInfo(String roomId, Long id);
+    MemberDto selectTargetInfo(@Param("roomId") Long roomId,@Param("id") Long id);
 }

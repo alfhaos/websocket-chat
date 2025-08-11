@@ -9,15 +9,18 @@ import com.member.chat.member_chat.common.config.WebSocketSessionManager;
 import com.member.chat.member_chat.common.util.CommonResponse;
 import com.member.chat.member_chat.common.util.RedisUtil;
 import com.member.chat.member_chat.member.model.dto.MemberDto;
+import com.member.chat.member_chat.member.model.entity.Member;
 import com.member.chat.member_chat.member.service.MemberService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static com.member.chat.member_chat.util.MyLogger.log;
 
@@ -52,21 +55,32 @@ public class ChatController {
         try {
             MemberDto targetDto = chatService.selectTargetInfo(id, memberDto.getId());
 
-            WebSocketSession session = clients.getSession(targetDto.getName());
+            Map<String, List<WebSocketSession>> chatRoomSessions = clients.getChatRoomSessions();
+            List<WebSocketSession> sessions = chatRoomSessions.get(id);
+            WebSocketSession targetSession = null;
+            for (WebSocketSession session : sessions) {
+                Member member = (Member) session.getAttributes().get(session.getId());
+                // 발신자가 아닐 경우 상대방에게 읽음 처리 웹 소켓 전달
+                if(!member.getId().equals(memberDto.getId())) {
+                    targetSession = session;
+                }
+            }
+            // 상대방이 접속 중일 경우 읽음 처리 명령어 전송
+            if(targetSession != null) {
+                WebSocketCommand command = commandFactory.getCommand(COMMAND_CHAT_TYPE.READCHAT.getValue());
 
-            WebSocketCommand command = commandFactory.getCommand(COMMAND_CHAT_TYPE.READCHAT.getValue());
+                ChatMessageDto messageDto = new ChatMessageDto();
+                messageDto.setCommandType(COMMAND_CHAT_TYPE.READCHAT.getValue());
+                messageDto.setChatRoomId(Long.parseLong(id));
+                messageDto.setTarget(targetDto.getName());
+                messageDto.setSender(memberDto.getName());
+                messageDto.setMessage(COMMAND_CHAT_TYPE.READCHAT.getMessage());
 
-            ChatMessageDto messageDto = new ChatMessageDto();
-            messageDto.setCommandType(COMMAND_CHAT_TYPE.READCHAT.getValue());
-            messageDto.setChatRoomId(Long.parseLong(id));
-            messageDto.setTarget(targetDto.getName());
-            messageDto.setSender(memberDto.getName());
-            messageDto.setMessage(COMMAND_CHAT_TYPE.READCHAT.getMessage());
-
-            CommonMsgDto commonMsgDto = new CommonMsgDto(COMMAND_CHAT_TYPE.READCHAT, messageDto);
-            command.execute(session, commonMsgDto);
-
+                CommonMsgDto commonMsgDto = new CommonMsgDto(COMMAND_CHAT_TYPE.READCHAT, messageDto);
+                command.execute(targetSession, commonMsgDto);
+            }
         } catch (Exception e) {
+            e.printStackTrace();
             log(e.getMessage());
         }
 

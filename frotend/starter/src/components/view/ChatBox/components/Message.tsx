@@ -70,9 +70,12 @@ const Message = (props: MessageProps) => {
                     </>
                 )}
             </div>
-            {!myMessage && readCnt != 0 &&(
-                <span className="absolute -bottom-0 -right-2 text-[10px] text-gray-500">{readCnt}</span>
-            )}
+            <span
+                className={classNames(
+                    'absolute -bottom-0 text-[10px] text-gray-500',
+                    myMessage ? '-left-2' : '-right-2'
+                )}
+            >{readCnt}</span>
         </div>
     </div>
     {customAction && (

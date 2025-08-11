@@ -24,6 +24,7 @@ export type Message = {
     createDate: string
     myMessage: boolean
     showAvatar?: boolean
+    readCnt: number
 }
 
 export type SelectedChat = {

@@ -3,10 +3,13 @@ package com.member.chat.member_chat.common;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.constants.COMMAND_CHAT_TYPE;
+import com.member.chat.member_chat.chat.model.dto.ChatRoomDto;
 import com.member.chat.member_chat.chat.model.dto.CommonMsgDto;
 import com.member.chat.member_chat.chat.model.dto.MessageForSenderDto;
 import com.member.chat.member_chat.chat.model.entity.Notification;
+import com.member.chat.member_chat.chat.repository.jpa.ChatRoomJpaRepository;
 import com.member.chat.member_chat.chat.repository.jpa.NotificationJpaRepository;
 import com.member.chat.member_chat.common.config.WebSocketSessionManager;
 import com.member.chat.member_chat.member.model.entity.Member;
@@ -31,6 +34,7 @@ public class RedisMessageSubscriber implements MessageListener {
     private final WebSocketSessionManager sessionManager;
     private final MemberJpaRepository memberJpaRepository;
     private final NotificationJpaRepository notificationJpaRepository;
+    private final ChatRoomJpaRepository chatRoomJpaRepository;
     @Override
     public void onMessage(Message message, byte[] pattern) {
         // Redis에서 수신한 메시지를 ChatMessageDto로 변환
@@ -46,6 +50,7 @@ public class RedisMessageSubscriber implements MessageListener {
 
                 MessageForSenderDto chatMessage = objectMapper.convertValue(commonMsgDto.getData(), MessageForSenderDto.class);
                 String roomId = String.valueOf(chatMessage.getChatRoomId());
+                ChatRoomDto chatRoomDto = ChatRoomDto.fromEntity(chatRoomJpaRepository.findByIdOrThrow(Long.parseLong(roomId)));
 
                 List<WebSocketSession> chatRoomSessions = sessionManager.getChatRoomSessions().get(roomId);
                 for (WebSocketSession session : chatRoomSessions) {
@@ -59,6 +64,13 @@ public class RedisMessageSubscriber implements MessageListener {
                         chatMessage.setShowAvatar(true);
                     }
                     if(session.isOpen()) {
+
+                        // 개인 채팅의 경우 상대방이 세션에 들어와 있으면 해당 메세지의 읽음 카운트를 0으로 설정
+                        if(chatRoomDto.getChatType().equals(CHAT_TYPE.PRIVATE) && chatRoomSessions.size() >= 2) {
+                            chatMessage.setReadCnt(0);
+                        } else if(chatRoomDto.getChatType().equals(CHAT_TYPE.PRIVATE)) {
+                            chatMessage.setReadCnt(1);
+                        }
                         commonMsgDto.setData(chatMessage);
                         session.sendMessage(new TextMessage(
                                 objectMapper.writeValueAsString(commonMsgDto)));

@@ -39,13 +39,18 @@ const ChatList = () => {
         user: { id: string; profile: string; name: string }
         chatType: ChatType
     }) => {
+        // 현재 선택된 채팅방 ID를 이전 채팅방 ID로 저장
+        const previousChatRoomId = selectedChat.id;
+
+        // 새로운 채팅방 선택
         setSelectedChat({
             id,
             user,
             chatType,
-        })
-        setMobileSidebar(false)
-    }
+            previousChatRoomId, // 이전 채팅방 ID 추가
+        });
+        setMobileSidebar(false);
+    };
 
     function handleDebounceFn(e: ChangeEvent<HTMLInputElement>) {
         if (e.target.value.length > 0) {

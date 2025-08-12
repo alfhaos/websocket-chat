@@ -14,6 +14,9 @@ import type {ChatType, GetConversationResponse, Message} from '../types'
 import ChatSocket from "@/views/chat/Chat/ChatSocket";
 import {useSessionUser} from "@/store/authStore";
 import {useWebSocket, useWebSocketEvents} from "@/components/layouts/PostLoginLayout/components/CollapsibleSide";
+import socketMsgConvter from "@/views/chat/Chat/hooks/socketMsgConvter";
+import {commonFormatMessage} from "@/utils/commonSocketMessageFormat";
+import {undefined} from "zod";
 const ChatBody = () => {
 
     const socket = useWebSocket();
@@ -53,6 +56,7 @@ const ChatBody = () => {
             } else if(parsedData.commandChatType === 'READCHAT') {
                 let data = parsedData.data;
                 console.log("서버로부터 상대방이 메세지를 읽었다는 알림을 받음: " , parsedData.data)
+                console.log("선택한 채팅방: " , selectedChat);
 
                 if(selectedChat.id === data.chatRoomId) {
                     console.log("일치함")
@@ -103,7 +107,7 @@ const ChatBody = () => {
             message: message.message,
             myMessage: message.myMessage || false, // 기본값 설정
             showAvatar: message.showAvatar !== undefined ? message.showAvatar : true, // 기본값 설정
-            readCnt: message.readCnt || 1,
+            readCnt: message.readCnt,
         };
         setConversation((prevConversation) => {
               return [...prevConversation, transformedMessage];
@@ -179,6 +183,15 @@ const ChatBody = () => {
     // }, [selectedChat.id, conversation])
     let webSocketRef = useRef<ChatSocket | null>(null);
     useEffect(() => {
+
+        // 채팅방 변경시 서버에서 채팅방 세션제외를 위한 socket 통신
+        if (socket && socket.readyState === WebSocket.OPEN && selectedChat.previousChatRoomId) {
+            let result = commonFormatMessage("LEAVE", selectedChat.previousChatRoomId);
+            console.log(result)
+            // 메시지를 JSON 문자열로 변환하여 전송
+            socket.send(JSON.stringify(result));
+        }
+
         if (selectedChat.id) {
             setConversation([])
             fetchChat()

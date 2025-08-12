@@ -1,6 +1,7 @@
 package com.member.chat.member_chat.chat.model.dto;
 
 import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
+import com.member.chat.member_chat.chat.model.entity.ChatRoom;
 import com.member.chat.member_chat.member.model.dto.MemberDto;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -38,5 +39,13 @@ public class ChatRoomDto {
         this.lastMessage = lastMessage;
         this.messageCnt = messageCnt;
         this.lastMessageDate = lastMessageDate;
+    }
+
+
+    public static ChatRoomDto fromEntity(ChatRoom chatRoom) {
+        return ChatRoomDto.builder()
+                .roomId(chatRoom.getId())
+                .chatType(chatRoom.getType())
+                .build();
     }
 }

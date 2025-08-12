@@ -40,6 +40,7 @@ export type SelectedChat = {
         name: string
         profile: string
     }
+    previousChatRoomId?: string
 }
 
 export type Messages = Message[]

@@ -14,8 +14,8 @@ import java.util.Map;
 public class WebSocketSessionManager {
     private final Map<String, WebSocketSession> sessions = new HashMap<>();
     private final Map<String, List<WebSocketSession>> chatRoomSessions = new HashMap<>();
-    public void addSession(WebSocketSession session) {
-        sessions.put(session.getId(), session);
+    public void addSession(String memberId, WebSocketSession session) {
+        sessions.put(memberId, session);
     }
 
     public void removeSession(String id) {
@@ -31,7 +31,7 @@ public class WebSocketSessionManager {
         temp.add(session);
         chatRoomSessions.put(roomId, temp);
     }
-    public void deleteChatRoomSession(WebSocketSession session) {
+    public void deleteAllChatRoomSession(WebSocketSession session) {
         for (String s : chatRoomSessions.keySet()) {
             List<WebSocketSession> temp = chatRoomSessions.get(s);
             if (temp != null) {
@@ -39,6 +39,20 @@ public class WebSocketSessionManager {
                 if (temp.isEmpty()) {
                     chatRoomSessions.remove(s);
                 }
+            }
+        }
+    }
+
+    public void deleteChatRoomSession(String chatRoomId, WebSocketSession session) {
+        List<WebSocketSession> list = chatRoomSessions.get(chatRoomId);
+        for (WebSocketSession webSocketSession : list) {
+            if(webSocketSession.equals(session)){
+                list.remove(webSocketSession);
+                if (list.isEmpty()) {
+                    chatRoomSessions.remove(chatRoomId);
+                }
+
+                break;
             }
         }
     }

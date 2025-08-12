@@ -20,6 +20,7 @@ public class MessageForSenderDto {
     private Boolean showAvatar;
     private String senderKey;
     private Long chatRoomId;
+    private int readCnt;
 
     @Data
     @Builder
@@ -45,6 +46,7 @@ public class MessageForSenderDto {
                 .myMessage(true)
                 .showAvatar(true)
                 .chatRoomId(chatLog.getChatRoom().getId())
+                .readCnt(chatLog.getReadCnt())
                 .build();
     }
 }

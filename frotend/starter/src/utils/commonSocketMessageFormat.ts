@@ -1,4 +1,4 @@
-type COMMAND_CHAT_TYPE = 'RECEIVE' | 'READCHAT' | 'NOTIFICATION';
+type COMMAND_CHAT_TYPE = 'RECEIVE' | 'READCHAT' | 'NOTIFICATION' | 'LEAVE';
 
 interface CommonMsg {
     commandChatType: COMMAND_CHAT_TYPE;

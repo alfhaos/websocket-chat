@@ -18,6 +18,7 @@ import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
 import java.util.List;
+import java.util.Map;
 
 import static com.member.chat.member_chat.util.MyLogger.log;
 
@@ -41,20 +42,26 @@ public class WebSocketHandler extends TextWebSocketHandler {
         String[] arr = session.getUri().getQuery().split(DELIMITER);
 
         Member member = memberJpaRepository.findByNameOrThrow(arr[1]);
-
+        String memberId = String.valueOf(member.getId());
         List<Long> chatRooms = chatService.selectMemberChatRoomsId(member.getId());
 
-        // 사용자가 속한 채팅방 목록 구독
-        // 로컬에서 브라우저별 구독 불가..
-        for (Long id : chatRooms) {
-            redisPublisher.Subcribe(String.valueOf(id));
-            clients.addChatRoomSession(String.valueOf(id), session);
+        Map<String, WebSocketSession> sessions = clients.getSessions();
+
+        // 세션에 사용자가 속하지 않았을때만 추가
+        if(!sessions.containsKey(memberId)) {
+            session.getAttributes().put(memberId, member);
+            session.getAttributes().put(session.getId(), member);
+            // 사용자가 속한 채팅방 목록 구독
+            // 로컬에서 브라우저별 구독 불가..
+            for (Long id : chatRooms) {
+                String chatRoomId = String.valueOf(id);
+                redisPublisher.Subcribe(chatRoomId);
+                clients.addChatRoomSession(chatRoomId, session);
+            }
+
+            // 연결 후 clients에 담는다
+            clients.addSession(memberId, session);
         }
-
-        session.getAttributes().put(session.getId(), member);
-
-        // 연결 후 clients에 담는다
-        clients.addSession(session);
     }
 
     @Override
@@ -62,8 +69,11 @@ public class WebSocketHandler extends TextWebSocketHandler {
         // 채팅방 구독 취소
         redisPublisher.SubcribeCancel();
         // 연결 종료시 clients에 담는다
-        clients.getSessions().remove(session.getId());
-        clients.deleteChatRoomSession(session);
+
+        Member temp = (Member) session.getAttributes().get(session.getId());
+
+        clients.removeSession(String.valueOf(temp.getId()));
+        clients.deleteAllChatRoomSession(session);
     }
 
     @Override

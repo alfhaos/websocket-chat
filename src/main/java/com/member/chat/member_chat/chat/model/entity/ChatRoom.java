@@ -2,6 +2,7 @@ package com.member.chat.member_chat.chat.model.entity;
 
 import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import jakarta.persistence.*;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Comment;
 
@@ -9,6 +10,7 @@ import java.util.Set;
 
 @Entity
 @NoArgsConstructor
+@Getter
 public class ChatRoom {
 
     @Id

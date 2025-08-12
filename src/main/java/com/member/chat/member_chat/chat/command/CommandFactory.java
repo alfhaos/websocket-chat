@@ -22,6 +22,8 @@ public class CommandFactory {
                 commandMap.put(COMMAND_CHAT_TYPE.READCHAT.getValue(), command);
             } else if(name.equals(NotifcationCommand.class.getName())) {
                 commandMap.put(COMMAND_CHAT_TYPE.NOTIFICATION.getValue(), command);
+            }  else if(name.equals(LeaveCommand.class.getName())) {
+                commandMap.put(COMMAND_CHAT_TYPE.LEAVE.getValue(), command);
             }
         }
     }

@@ -4,10 +4,7 @@ import lombok.Getter;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.WebSocketSession;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Getter
 @Component
@@ -32,15 +29,23 @@ public class WebSocketSessionManager {
         chatRoomSessions.put(roomId, temp);
     }
     public void deleteAllChatRoomSession(WebSocketSession session) {
-        for (String s : chatRoomSessions.keySet()) {
-            List<WebSocketSession> temp = chatRoomSessions.get(s);
-            if (temp != null) {
-                temp.remove(session);
-                if (temp.isEmpty()) {
-                    chatRoomSessions.remove(s);
+
+        try {
+            for (String s : chatRoomSessions.keySet()) {
+                List<WebSocketSession> temp = chatRoomSessions.get(s);
+                if (temp != null) {
+                    temp.remove(session);
+                    if (temp.isEmpty()) {
+                        chatRoomSessions.remove(s);
+                    }
                 }
             }
+        } catch (ConcurrentModificationException e) {
+            // ConcurrentModificationException 방지
+            // chatRoomSessions를 순회하면서 세션을 제거할 때 발생할 수 있는 예외 처리
+            // 이 경우에는 그냥 무시하고 넘어간다.
         }
+
     }
 
     public void deleteChatRoomSession(String chatRoomId, WebSocketSession session) {

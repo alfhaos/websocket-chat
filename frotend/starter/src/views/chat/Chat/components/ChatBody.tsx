@@ -18,7 +18,7 @@ import socketMsgConvter from "@/views/chat/Chat/hooks/socketMsgConvter";
 import {commonFormatMessage} from "@/utils/commonSocketMessageFormat";
 import {undefined} from "zod";
 const ChatBody = () => {
-
+    const selectedChatType = useChatStore((state) => state.selectedChatType)
     const socket = useWebSocket();
     const scrollRef = useRef<ScrollBarRef>(null)
     const selectedChat = useChatStore((state) => state.selectedChat)
@@ -132,12 +132,13 @@ const ChatBody = () => {
                         onClick={handleProfileClick}
                     >
                         <div>
-                            <Avatar src={selectedChat.user?.profile} />
+                            <Avatar src={selectedChatType === "personal" ? selectedChat.user?.profile : 'http://localhost:8080/profile/group.png'} />
+                            {/*<Avatar src={selectedChat.user?.profile} />*/}
                         </div>
                         <div className="min-w-0 flex-1">
                             <div className="flex justify-between">
                                 <div className="font-bold heading-text truncate">
-                                    {selectedChat.user?.name}
+                                    {selectedChatType === "personal" ? selectedChat.user?.name : "Group Chat"}
                                 </div>
                             </div>
                             <div>

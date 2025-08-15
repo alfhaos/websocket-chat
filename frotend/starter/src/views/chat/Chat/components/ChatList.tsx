@@ -70,13 +70,16 @@ const ChatList = () => {
         debounceFn(e)
     }
 
+    useEffect(() => {
+        mutate(['/api/chat/chatRoomList']);
+    }, [selectedChatType])
     const handleSearchToggleClick = () => {
         setShowSearchBar(!showSearchBar)
     }
 
     const { data: chatRoomList, isLoading  } = useSWR(
         ['/api/chat/chatRoomList'],
-        () => apiGetChatList<ChatRoomListResponse>()
+        () => apiGetChatList<ChatRoomListResponse>(selectedChatType)
     )
     const updateChatRoomList = (newData: ChatRoomListResponse[]) => {
         // SWR 캐시를 업데이트
@@ -132,12 +135,13 @@ const ChatList = () => {
                             >
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
                                     <div>
-                                        <Avatar src={item.members[0].profile} />
+                                        <Avatar src={selectedChatType === "personal" ? item.members[0].profile : 'http://localhost:8080/profile/group.png'} />
                                     </div>
                                     <div className="min-w-0 flex-1">
                                         <div className="flex justify-between">
                                             <div className="font-bold heading-text truncate flex gap-2 items-center">
-                                                <span>{item.members[0].name}</span>
+                                                <span>{selectedChatType === "personal" ? item.members[0].name : item.members.map((member) => member.name).join(', ')
+                                                }</span>
                                                 {item.muted && (
                                                     <TbVolumeOff className="opacity-60" />
                                                 )}

@@ -9,6 +9,7 @@ const ChatSegment = () => {
         (state) => state.setSelectedChatType,
     )
 
+    console.log(selectedChatType)
     return (
         <Segment
             className="w-full"

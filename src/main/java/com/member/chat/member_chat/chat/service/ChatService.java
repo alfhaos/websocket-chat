@@ -1,5 +1,6 @@
 package com.member.chat.member_chat.chat.service;
 
+import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.dto.*;
 import com.member.chat.member_chat.chat.model.entity.ChatRoom;
 import com.member.chat.member_chat.member.model.dto.MemberDto;
@@ -21,7 +22,7 @@ public interface ChatService {
     void insertChatLog(ChatMessageDto messageDto);
 
     // 채팅방 목록 조회
-    List<ChatRoomDto> selectChatRoomList(MemberDto mebmerDto);
+    List<ChatRoomDto> selectChatRoomList(MemberDto mebmerDto, CHAT_TYPE chatType);
 
     // 채팅 내역 조회
     List<ChatLogDto> selectChatLog(String roomId, MemberDto memberDto);

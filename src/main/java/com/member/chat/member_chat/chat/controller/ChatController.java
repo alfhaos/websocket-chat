@@ -2,6 +2,7 @@ package com.member.chat.member_chat.chat.controller;
 
 import com.member.chat.member_chat.chat.command.CommandFactory;
 import com.member.chat.member_chat.chat.command.WebSocketCommand;
+import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.constants.COMMAND_CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.dto.*;
 import com.member.chat.member_chat.chat.service.ChatService;
@@ -91,11 +92,12 @@ public class ChatController {
     // 채팅내역 목록 조회
     @GetMapping("/chatRoomList")
     public CommonResponse<List<ChatRoomDto>> selectChatRoomList(
-            HttpServletRequest request
+            HttpServletRequest request,
+            @RequestParam String type
     ) {
         MemberDto member = memberService.selectMemberByName(redisUtil.getFromRedis(redisUtil.getKey(request)));
-
-        List<ChatRoomDto> list = chatService.selectChatRoomList(member);
+        CHAT_TYPE chatType = type.equals("personal") ? CHAT_TYPE.PRIVATE : CHAT_TYPE.GROUP;
+        List<ChatRoomDto> list = chatService.selectChatRoomList(member,chatType);
         return new CommonResponse<>(list);
     }
     // 새 채팅을 위한 채팅방 목록 조회(현재 사용자랑 채팅을 진행하지 않은 사용자 목록 출력)

@@ -39,8 +39,9 @@ public interface ChatRoomJpaRepository extends JpaRepository<ChatRoom, Long> {
                     WHERE CHAT_ROOM_ID = CM.CHAT_ROOM_ID
                 )
             WHERE CM.MEMBER_ID = :memberId
+                AND CR.TYPE = :chatType
         """, nativeQuery = true)
-    List<ChatRoomDto> selectChatRoomListByUserName(@Param("memberId") Long memberId);
+    List<ChatRoomDto> selectChatRoomListByUserName(@Param("memberId") Long memberId, @Param("chatType") String chatType);
 
     default ChatRoom findByIdOrThrow(Long id) {
         return findById(id)

@@ -39,9 +39,9 @@ public class ChatServiceImpl implements ChatService{
     }
 
     @Override
-    public List<ChatRoomDto> selectChatRoomList(MemberDto memberDto) {
+    public List<ChatRoomDto> selectChatRoomList(MemberDto memberDto, CHAT_TYPE chatType) {
 
-        List<ChatRoomDto> rooms = chatRepository.selectChatRoomList(memberDto.getId());
+        List<ChatRoomDto> rooms = chatRepository.selectChatRoomList(memberDto.getId(), chatType);
 
         // 채팅방에 참여중인 상대방 info를 조회
         for (ChatRoomDto room : rooms) {
@@ -89,9 +89,9 @@ public class ChatServiceImpl implements ChatService{
 
         // 채팅방 생성
         chatRepository.createNewChatRoom(memberIds);
-        List<ChatRoomDto> rooms = chatRepository.selectChatRoomList(member.getId());
+        List<ChatRoomDto> rooms = chatRepository.selectChatRoomList(member.getId(), CHAT_TYPE.PRIVATE);
 
-                // 채팅방에 참여중인 상대방 info를 조회
+        // 채팅방에 참여중인 상대방 info를 조회
         for (ChatRoomDto room : rooms) {
             List<MemberDto> members = chatRepository.selectTargetMemberInfo(room.getRoomId(), String.valueOf(member.getId()));
             room.setMembers(members);

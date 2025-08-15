@@ -30,9 +30,9 @@ export async function apiGetContactDetails<T>({ id }: { id: string }) {
 }
 
 // ======================================================================================
-export async function apiGetChatList<T>() {
+export async function apiGetChatList<T>(type: string) {
     return ApiService.fetchDataWithAxios<T>({
-        url: `/chat/chatRoomList`,
+        url: `/chat/chatRoomList?type=${type}`,
         method: 'get',
     })
 }

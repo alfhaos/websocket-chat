@@ -1,5 +1,6 @@
 package com.member.chat.member_chat.chat.repository;
 
+import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.dto.ChatLogDto;
 import com.member.chat.member_chat.chat.model.dto.ChatMessageDto;
 import com.member.chat.member_chat.chat.model.dto.ChatRoomDto;
@@ -17,7 +18,7 @@ public interface ChatRepository {
     List<Long> selectMemberChatRoomsId(Long id);
 
     void insertChatLog(ChatMessageDto messageDto);
-    List<ChatRoomDto> selectChatRoomList(Long memberId);
+    List<ChatRoomDto> selectChatRoomList(Long memberId , CHAT_TYPE chatType);
     List<MemberDto> selectTargetMemberInfo(Long roomId, String userId);
 
     List<ChatLogDto> selectChatLog(String roomId, MemberDto memberDto);

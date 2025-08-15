@@ -93,7 +93,7 @@ public class ChatServiceImplTest {
         String userId = "1";
         MemberDto memberDto = new MemberDto();
         memberDto.setId(Long.valueOf(userId));
-        List<ChatRoomDto> result = chatService.selectChatRoomList(memberDto);
+        List<ChatRoomDto> result = chatService.selectChatRoomList(memberDto, CHAT_TYPE.PRIVATE);
 
         for (ChatRoomDto chatRoomDto : result) {
             System.out.println(chatRoomDto);

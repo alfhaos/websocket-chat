@@ -71,9 +71,12 @@ public class WebSocketHandler extends TextWebSocketHandler {
         // 연결 종료시 clients에 담는다
 
         Member temp = (Member) session.getAttributes().get(session.getId());
+        if(temp != null) {
 
-        clients.removeSession(String.valueOf(temp.getId()));
-        clients.deleteAllChatRoomSession(session);
+            clients.removeSession(String.valueOf(temp.getId()));
+            clients.deleteAllChatRoomSession(session);
+        }
+
     }
 
     @Override

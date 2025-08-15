@@ -84,8 +84,8 @@ public class ChatRepositoryImpl implements ChatRepository{
     }
 
     @Override
-    public List<ChatRoomDto> selectChatRoomList(Long memberId) {
-        return chatRoomJpaRepository.selectChatRoomListByUserName(memberId);
+    public List<ChatRoomDto> selectChatRoomList(Long memberId, CHAT_TYPE chatType) {
+        return chatRoomJpaRepository.selectChatRoomListByUserName(memberId, chatType.name());
     }
 
     @Override

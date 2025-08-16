@@ -34,4 +34,6 @@ public interface ChatRepository {
     int countNotification(Long id);
 
     List<NotificationDto> selectNotificationList(Long id);
+
+    ChatRoomDto selectChatRoomById(String id);
 }

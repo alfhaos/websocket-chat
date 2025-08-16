@@ -1,6 +1,5 @@
 package com.member.chat.member_chat.chat.command;
 
-import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.member.chat.member_chat.chat.model.constants.CHAT_TYPE;
 import com.member.chat.member_chat.chat.model.constants.COMMAND_CHAT_TYPE;
@@ -18,7 +17,6 @@ import com.member.chat.member_chat.member.repository.jpa.MemberJpaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.stereotype.Component;
-import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
 import java.io.IOException;
@@ -55,23 +53,32 @@ public class ReceiveChatCommand implements WebSocketCommand{
             }
 
             chatMessage.setChatRoomId(chatRoomId);
-            chatMessage.setCommandType(COMMAND_CHAT_TYPE.RECEIVE.getValue());
 
-            ChatRoom chatRoom = chatRoomJpaRepository.findByIdOrThrow(chatRoomId);
-            // 채팅 로그 저장
-            ChatLog chatLog = chatLogJpaRepository.save(ChatLog.buildEntity(chatRoom, chatMessage));
-            Member member = memberJpaRepository.findByNameOrThrow(chatLog.getCreateUser());
-            // redis에 메세지 전송 해서 구독중인 멤버들에게 메세지 전달
-            // WebSocketSession ID
-            MessageForSenderDto message = fromMemssage(chatLog, member);
-            message.setSenderKey(session.getId());
-
-            commonMsgDto.setData(message);
-            redisPublisher.publish(new ChannelTopic(String.valueOf(chatMessage.getChatRoomId())), commonMsgDto);
-
-            // 메세지를 보낸 유저에게 응답 메세지 전송(이걸 활용해서 화면에 채팅목록 업데이트)
-
+            // 채팅방에 참여중인 멤버들에게 메세지 전송
+             sendMessage(session, chatMessage, commonMsgDto);
+        } else {
+            // 그룹 채팅일 경우
+            sendMessage(session, chatMessage, commonMsgDto);
         }
 
+    }
+
+    private void sendMessage(WebSocketSession session, ChatMessageDto chatMessage, CommonMsgDto commonMsgDto) throws IOException {
+
+        chatMessage.setCommandType(COMMAND_CHAT_TYPE.RECEIVE.getValue());
+
+        ChatRoom chatRoom = chatRoomJpaRepository.findByIdOrThrow(chatMessage.getChatRoomId());
+        // 채팅 로그 저장
+        ChatLog chatLog = chatLogJpaRepository.save(ChatLog.buildEntity(chatRoom, chatMessage));
+        Member member = memberJpaRepository.findByNameOrThrow(chatLog.getCreateUser());
+        // redis에 메세지 전송 해서 구독중인 멤버들에게 메세지 전달
+        // WebSocketSession ID
+        MessageForSenderDto message = fromMemssage(chatLog, member);
+        message.setSenderKey(session.getId());
+
+        commonMsgDto.setData(message);
+        redisPublisher.publish(new ChannelTopic(String.valueOf(chatMessage.getChatRoomId())), commonMsgDto);
+
+        // 메세지를 보낸 유저에게 응답 메세지 전송(이걸 활용해서 화면에 채팅목록 업데이트)
     }
 }

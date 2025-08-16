@@ -44,4 +44,7 @@ public interface ChatService {
 
     // 알림 목록 조회
     List<NotificationDto> SelectNotificationList(MemberDto member);
+
+    // 채팅방 정보 조회
+    ChatRoomDto selectChatRoomById(String id);
 }

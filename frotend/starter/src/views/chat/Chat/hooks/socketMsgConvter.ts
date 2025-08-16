@@ -19,8 +19,8 @@ const socketMsgConvter = ({chatInfo, msgData}) => {
         case "GROUP":
             return {
                 type: "GROUP",
-                sender: msgData.sender,
-                chatRoomId: msgData.roomId,
+                sender: userName,
+                chatRoomId: chatInfo.id,
                 message: msgData,
             };
         default:

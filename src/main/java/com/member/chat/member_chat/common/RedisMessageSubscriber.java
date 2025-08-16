@@ -71,6 +71,12 @@ public class RedisMessageSubscriber implements MessageListener {
                         } else if(chatRoomDto.getChatType().equals(CHAT_TYPE.PRIVATE)) {
                             chatMessage.setReadCnt(1);
                         }
+
+                        // 단체 채팅일 경우 읽음 카운트 설정 x
+                        if(chatRoomDto.getChatType().equals(CHAT_TYPE.GROUP)){
+                            chatMessage.setReadCnt(0);
+                        }
+
                         commonMsgDto.setData(chatMessage);
                         session.sendMessage(new TextMessage(
                                 objectMapper.writeValueAsString(commonMsgDto)));

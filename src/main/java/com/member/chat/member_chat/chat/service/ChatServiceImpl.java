@@ -109,4 +109,9 @@ public class ChatServiceImpl implements ChatService{
 
         return chatRepository.selectNotificationList(member.getId());
     }
+
+    @Override
+    public ChatRoomDto selectChatRoomById(String id) {
+        return chatRepository.selectChatRoomById(id);
+    }
 }

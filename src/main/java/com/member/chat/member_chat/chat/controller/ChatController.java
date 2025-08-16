@@ -35,11 +35,11 @@ public class ChatController {
     private final MemberService memberService;
     private final RedisUtil redisUtil;
     private final CommandFactory commandFactory;
-    private final WebSocketSessionManager clients;
+    private final WebSocketSessionManager sessionManager;
 
     // 채팅내역 조회
     @GetMapping("/chatLog/{id}")
-    public CommonResponse selectChatLog(
+    public CommonResponse<List<ChatLogDto>> selectChatLog(
             HttpServletRequest request
             ,@PathVariable String id) {
 
@@ -51,35 +51,57 @@ public class ChatController {
 
         // 채팅 내역 조회
         List<ChatLogDto> result = chatService.selectChatLog(id, memberDto);
-
+        ChatRoomDto chatRoomDto = chatService.selectChatRoomById(id);
         // 웹소켓을 통해 실시간 읽음 처리
         try {
-            MemberDto targetDto = chatService.selectTargetInfo(id, memberDto.getId());
 
-            Map<String, List<WebSocketSession>> chatRoomSessions = clients.getChatRoomSessions();
-            List<WebSocketSession> sessions = chatRoomSessions.get(id);
-            WebSocketSession targetSession = null;
-            for (WebSocketSession session : sessions) {
-                Member member = (Member) session.getAttributes().get(session.getId());
-                // 발신자가 아닐 경우 상대방에게 읽음 처리 웹 소켓 전달
-                if(!member.getId().equals(memberDto.getId())) {
-                    targetSession = session;
+            Map<String, List<WebSocketSession>> chatRoomSessions = sessionManager.getChatRoomSessions();
+
+            // 개인간 대화일 경우
+            if(chatRoomDto.getChatType().equals(CHAT_TYPE.PRIVATE)) {
+                MemberDto targetDto = chatService.selectTargetInfo(id, memberDto.getId());
+                List<WebSocketSession> sessions = chatRoomSessions.get(id);
+                WebSocketSession targetSession = null;
+                for (WebSocketSession session : sessions) {
+                    Member member = (Member) session.getAttributes().get(session.getId());
+                    // 발신자가 아닐 경우 상대방에게 읽음 처리 웹 소켓 전달
+                    if(!member.getId().equals(memberDto.getId())) {
+                        targetSession = session;
+                    }
                 }
-            }
-            // 상대방이 접속 중일 경우 읽음 처리 명령어 전송
-            if(targetSession != null) {
-                WebSocketCommand command = commandFactory.getCommand(COMMAND_CHAT_TYPE.READCHAT.getValue());
+                // 상대방이 접속 중일 경우 읽음 처리 명령어 전송
+                if(targetSession != null) {
 
-                ChatMessageDto messageDto = new ChatMessageDto();
-                messageDto.setCommandType(COMMAND_CHAT_TYPE.READCHAT.getValue());
-                messageDto.setChatRoomId(Long.parseLong(id));
-                messageDto.setTarget(targetDto.getName());
-                messageDto.setSender(memberDto.getName());
-                messageDto.setMessage(COMMAND_CHAT_TYPE.READCHAT.getMessage());
+                    ChatMessageDto messageDto = new ChatMessageDto();
+                    messageDto.setCommandType(COMMAND_CHAT_TYPE.READCHAT.getValue());
+                    messageDto.setChatRoomId(Long.parseLong(id));
+                    messageDto.setTarget(targetDto.getName());
+                    messageDto.setSender(memberDto.getName());
+                    messageDto.setMessage(COMMAND_CHAT_TYPE.READCHAT.getMessage());
 
-                CommonMsgDto commonMsgDto = new CommonMsgDto(COMMAND_CHAT_TYPE.READCHAT, messageDto);
-                command.execute(targetSession, commonMsgDto);
+
+
+                }
+            } else {
+                //그룹 대화일 경우
+                List<WebSocketSession> sessions = chatRoomSessions.get(String.valueOf(chatRoomDto.getRoomId()));
+                for (WebSocketSession session : sessions) {
+                    Member member = (Member) session.getAttributes().get(session.getId());
+                    // 발신자가 아닐 경우 상대방에게 읽음 처리 웹 소켓 전달
+                    if(!member.getId().equals(memberDto.getId())) {
+
+                        ChatMessageDto messageDto = new ChatMessageDto();
+                        messageDto.setCommandType(COMMAND_CHAT_TYPE.READCHAT.getValue());
+                        messageDto.setChatRoomId(Long.parseLong(id));
+                        messageDto.setSender(memberDto.getName());
+                        messageDto.setMessage(COMMAND_CHAT_TYPE.READCHAT.getMessage());
+
+                        sendMessageToSession(session, messageDto);
+                    }
+                }
+
             }
+
         } catch (Exception e) {
             e.printStackTrace();
             log(e.getMessage());
@@ -142,5 +164,15 @@ public class ChatController {
 
         List<NotificationDto> result  = chatService.SelectNotificationList(member);
         return new CommonResponse<>(result);
+    }
+
+
+    private void sendMessageToSession(WebSocketSession session, ChatMessageDto messageDto) throws IOException {
+        if (session.isOpen()) {
+            WebSocketCommand command = commandFactory.getCommand(COMMAND_CHAT_TYPE.READCHAT.getValue());
+
+            CommonMsgDto commonMsgDto = new CommonMsgDto(COMMAND_CHAT_TYPE.READCHAT, messageDto);
+            command.execute(session, commonMsgDto);
+        }
     }
 }

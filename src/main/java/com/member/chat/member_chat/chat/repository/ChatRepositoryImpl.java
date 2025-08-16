@@ -157,4 +157,9 @@ public class ChatRepositoryImpl implements ChatRepository{
     public List<NotificationDto> selectNotificationList(Long id) {
         return notificationJpaRepository.selectNotificationList(id);
     }
+
+    @Override
+    public ChatRoomDto selectChatRoomById(String id) {
+        return ChatRoomDto.fromEntity(chatRoomJpaRepository.findByIdOrThrow(Long.parseLong(id)));
+    }
 }

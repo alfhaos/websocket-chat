@@ -43,13 +43,16 @@ public class Notification extends CommonCreateEntity {
     private boolean readYn; // 읽음 여부
 
 
-    public static Notification createNotification(Member member, Long targetId) {
-        return Notification.builder()
+    public static Notification createNotification(Member member, Long targetId, String senderId) {
+
+        Notification notification = Notification.builder()
                 .member(member)
                 .type(COMMAND_CHAT_TYPE.RECEIVE)
                 .targetId(targetId)
                 .readYn(false)
                 .build();
+        notification.setCreateUser(senderId);
+        return notification;
     }
 
     public void updateDate() {

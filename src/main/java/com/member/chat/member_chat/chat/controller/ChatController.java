@@ -79,7 +79,7 @@ public class ChatController {
                     messageDto.setSender(memberDto.getName());
                     messageDto.setMessage(COMMAND_CHAT_TYPE.READCHAT.getMessage());
 
-
+                    sendMessageToSession(targetSession, messageDto);
 
                 }
             } else {

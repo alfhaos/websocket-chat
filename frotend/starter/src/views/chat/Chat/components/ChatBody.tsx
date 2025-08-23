@@ -58,8 +58,6 @@ const ChatBody = () => {
                 console.log("서버로부터 상대방이 메세지를 읽었다는 알림을 받음: " , parsedData.data)
                 console.log("선택한 채팅방: " , selectedChat);
 
-                if(selectedChat.id === data.chatRoomId) {
-                    console.log("일치함")
                     // 현재 채팅방과 일치하는 경우
                     setConversation((prevConversation) => {
                         return prevConversation.map((message) => {
@@ -69,7 +67,6 @@ const ChatBody = () => {
                             };
                         });
                     });
-                }
             }
         };
 

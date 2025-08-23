@@ -151,7 +151,7 @@ public class ChatServiceImplTest {
 
         ChatRoom chatRoom = chatRoomJpaRepository.findById(8L).orElseThrow(() -> new RuntimeException("Chat room not found"));
 
-        Notification notification = createNotification(targetMember, chatRoom.getId());
+        Notification notification = createNotification(targetMember, chatRoom.getId(),"");
         notificationJpaRepository.save(notification);
         assertEquals(2L, notification.getId());
 

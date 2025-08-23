@@ -25,22 +25,21 @@ public interface NotificationJpaRepository extends JpaRepository<Notification, L
        """, nativeQuery = true)
     int countTargetNotification(@Param("memberId") Long memberId);
     @Query(value = """
-           SELECT new com.member.chat.member_chat.chat.model.dto.NotificationDto(
-        		CAST(nt.id AS string)                                       
-        		,mb.name                                         
-        		,CONCAT(mb.name, '님 께서 보낸 읽지않은 메세지가 있습니다.')
-        		,TO_CHAR(nt.createdTime,'YYYY-MM-DD')                
-        		,mb.profile                                        
-        		,0                                                  
-        		,''                                         
-        		,''                                               
-        		,'Y'                                                  
-        		,nt.readYn)                                          
-            FROM Notification nt 
-            JOIN Member mb ON nt.member.id = mb.id
-           WHERE
-                nt.member.id = :memberId
-       """)
+   SELECT 
+       CAST(nt.id AS TEXT) AS id,
+       mb.name AS target,
+       CONCAT(mb.name, '님 께서 보낸 읽지않은 메세지가 있습니다.') AS description,
+       TO_CHAR(nt.created_time, 'YYYY-MM-DD') AS date,
+       mb.profile AS image,
+       0 AS type,
+       '' AS location,
+       '' AS locationLabel,
+       'Y' AS status,
+       nt.read_yn AS readed
+   FROM NOTIFICATION nt
+   JOIN MEMBER mb ON nt.create_user = CAST(mb.id AS TEXT)
+   WHERE nt.member_id = :memberId
+   """, nativeQuery = true)
     List<NotificationDto> selectNotificationList(@Param("memberId") Long memberId);
 
     Notification findByMemberAndTargetId(Member targetMember, long l);

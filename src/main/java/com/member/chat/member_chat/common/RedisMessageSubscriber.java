@@ -90,7 +90,7 @@ public class RedisMessageSubscriber implements MessageListener {
                     Notification notification = notificationJpaRepository.findByMemberAndTargetId(targetMember, Long.parseLong(roomId));
                     if(notification == null) {
                         // 알림이 없을 경우 새로 생성
-                        notification = Notification.createNotification(targetMember, Long.parseLong(roomId));
+                        notification = Notification.createNotification(targetMember, Long.parseLong(roomId), chatMessage.getSender().getId());
                     } else {
                         // 알림이 있을 경우 기존 알림의 생성 날짜만 업데이트
                         notification.updateDate();

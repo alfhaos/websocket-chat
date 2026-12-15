@@ -8,7 +8,14 @@
 
 두 브라우저에서 테스트 회원으로 접속해 같은 채팅방을 엽니다. 한쪽에서 메시지를 보내면 다른 쪽 화면에 표시되고, 저장된 기록은 `GET /api/chat/chatLog/{id}`로 조회할 수 있습니다.
 
-![1:1 채팅 데모](https://github.com/user-attachments/assets/a75d79fe-aa4e-4523-8591-f5e8f60d1f43)
+### 실제 실행 화면
+
+| 기능 | 데모 |
+| --- | --- |
+| 1:1 채팅 | ![1:1 채팅 데모](https://github.com/user-attachments/assets/a75d79fe-aa4e-4523-8591-f5e8f60d1f43) |
+| 알림·읽음 | ![알림과 읽음 데모](https://github.com/user-attachments/assets/2acd9842-02ab-42b3-ba8b-3156621015b6) |
+| 그룹 방 생성 | ![그룹 채팅방 생성 데모](https://github.com/user-attachments/assets/31fd6fc7-a1ac-4b1c-a187-afadf2133d62) |
+| 그룹 채팅 | ![그룹 채팅 데모](https://github.com/user-attachments/assets/bea4693c-fb56-447f-9c70-d81289187356) |
 
 ## 구조와 처리 흐름
 
@@ -95,16 +102,5 @@ Windows PowerShell에서는 `.\gradlew.bat bootRun`을 사용합니다.
 <summary>기존 ERD</summary>
 
 ![채팅 서비스 ERD](https://github.com/user-attachments/assets/6b049176-83d9-4f50-b50f-7def82fd4df9)
-
-</details>
-
-<details>
-<summary>추가 실행 화면</summary>
-
-| 기능 | 데모 |
-| --- | --- |
-| 알림·읽음 | ![알림과 읽음 데모](https://github.com/user-attachments/assets/2acd9842-02ab-42b3-ba8b-3156621015b6) |
-| 그룹 방 생성 | ![그룹 채팅방 생성 데모](https://github.com/user-attachments/assets/31fd6fc7-a1ac-4b1c-a187-afadf2133d62) |
-| 그룹 채팅 | ![그룹 채팅 데모](https://github.com/user-attachments/assets/bea4693c-fb56-447f-9c70-d81289187356) |
 
 </details>
